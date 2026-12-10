@@ -1,12 +1,18 @@
-{{-- P002_HalamanMainCourse (FR-04): daftar mata kuliah + pencarian, filter, urutan --}}
+{{-- P002_HalamanMainCourse Preview (FR-04): up to 5 recently accessed courses + View More --}}
 <div class="col-12 col-lg-8" id="mata-kuliah">
     <div class="card border-0 shadow-sm rounded-4 h-100">
-        <div class="card-body p-4">
-            <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="card-body p-4 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                 <h5 class="fw-bold mb-0" style="color: #1e293b;">
                     {{ $user->isDosen() ? 'Mata Kuliah yang Diampu' : ($user->isAdmin() ? 'Semua Mata Kuliah' : 'Course Overview') }}
                 </h5>
-                <span class="badge text-secondary border bg-light small rounded-pill">{{ $courses->count() }} mata kuliah</span>
+                <span class="badge text-secondary border bg-light small rounded-pill">
+                    @if($totalFiltered > $courses->count())
+                        Menampilkan {{ $courses->count() }} dari {{ $totalFiltered }} mata kuliah
+                    @else
+                        {{ $courses->count() }} mata kuliah
+                    @endif
+                </span>
             </div>
 
             <form method="GET" action="{{ route('dashboard') }}" class="row g-2 mb-3">
@@ -22,6 +28,7 @@
                 </div>
                 <div class="col-6">
                     <select name="sort" class="form-select" onchange="this.form.submit()">
+                        <option value="terakhir_diakses" @selected($sort === 'terakhir_diakses')>Terakhir diakses</option>
                         <option value="nama_asc" @selected($sort === 'nama_asc')>Nama A-Z</option>
                         <option value="nama_desc" @selected($sort === 'nama_desc')>Nama Z-A</option>
                         <option value="kode" @selected($sort === 'kode')>Kode MK</option>
@@ -82,6 +89,16 @@
                         <div class="text-center text-muted py-4">Tidak ada mata kuliah yang cocok dengan pencarian/filter.</div>
                     @endif
                 @endforelse
+            </div>
+
+            <div class="mt-auto pt-4 d-flex justify-content-end">
+                <a href="{{ route('matakuliah.index') }}" class="btn btn-outline-danger rounded-pill px-4 fw-semibold d-inline-flex align-items-center gap-2">
+                    <span>View More</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14"/>
+                        <path d="m12 5 7 7-7 7"/>
+                    </svg>
+                </a>
             </div>
         </div>
     </div>

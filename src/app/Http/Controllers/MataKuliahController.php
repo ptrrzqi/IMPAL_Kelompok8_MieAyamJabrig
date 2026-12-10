@@ -3,11 +3,30 @@
 namespace App\Http\Controllers;
 
 use App\Models\MataKuliah;
+use App\Models\UserCourseAccess;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class MataKuliahController extends Controller
 {
+    /**
+     * Dedicated Mata Kuliah page (P002_HalamanMainCourse):
+     * Lists all courses accessible to the user with search, status filter, and sort.
+     */
+    public function index(Request $request): View
+    {
+        $user   = Auth::user();
+        $q      = trim((string) $request->query('q', ''));
+        $status = (string) $request->query('status', 'semua');
+        $sort   = (string) $request->query('sort', 'terakhir_diakses');
+
+        $courses = MataKuliah::queryForUser($user, $q, $status, $sort)->get();
+        $totalTerdaftar = MataKuliah::totalForUser($user);
+
+        return view('matakuliah.index', compact('user', 'courses', 'q', 'status', 'sort', 'totalTerdaftar'));
+    }
+
     /**
      * P003 Detail Mata Kuliah: materi & tugas dikelompokkan per minggu.
      * Alternative flow: pengguna tidak terdaftar -> P002 "Tidak Terdaftar".
@@ -19,6 +38,8 @@ class MataKuliahController extends Controller
         if (! $mataKuliah->canBeAccessedBy($user)) {
             return view('matakuliah.tidak-terdaftar', ['mataKuliah' => $mataKuliah]);
         }
+
+        UserCourseAccess::touchAccess($user, $mataKuliah);
 
         $mataKuliah->load(['dosen', 'materi' => fn ($q) => $q->orderBy('minggu_ke')->orderBy('id')]);
         $tugas = $mataKuliah->tugas()

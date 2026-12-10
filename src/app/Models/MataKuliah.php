@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -73,5 +74,68 @@ class MataKuliah extends Model
         $this->mahasiswa()->updateExistingPivot($mahasiswa->id, ['progress' => $progress]);
 
         return $progress;
+    }
+
+    /**
+     * Build a role-aware course query with search, status filter, and last-accessed sorting.
+     */
+    public static function queryForUser(User $user, string $q = '', string $status = 'semua', string $sort = 'terakhir_diakses'): Builder
+    {
+        $query = self::query()
+            ->with('dosen')
+            ->leftJoin('user_course_accesses', function ($join) use ($user) {
+                $join->on('user_course_accesses.matakuliah_id', '=', 'mata_kuliah.id')
+                    ->where('user_course_accesses.user_id', '=', $user->id);
+            });
+
+        if ($user->isMahasiswa()) {
+            $query->join('main_course', 'main_course.matakuliah_id', '=', 'mata_kuliah.id')
+                ->where('main_course.user_id', $user->id)
+                ->select(
+                    'mata_kuliah.*',
+                    'main_course.status_course',
+                    'main_course.progress',
+                    'user_course_accesses.last_accessed_at'
+                );
+
+            if (in_array($status, ['aktif', 'selesai'], true)) {
+                $query->where('main_course.status_course', $status);
+            }
+        } else {
+            $query->select('mata_kuliah.*', 'user_course_accesses.last_accessed_at');
+
+            if ($user->isDosen()) {
+                $query->where('mata_kuliah.dosen_id', $user->id);
+            }
+            if (in_array($status, ['aktif', 'selesai'], true)) {
+                $query->where('mata_kuliah.status_aktif', $status === 'aktif');
+            }
+        }
+
+        if ($q !== '') {
+            $query->where(fn ($w) => $w->where('mata_kuliah.nama_mk', 'like', "%{$q}%")->orWhere('mata_kuliah.kode_mk', 'like', "%{$q}%"));
+        }
+
+        match ($sort) {
+            'nama_asc'  => $query->orderBy('mata_kuliah.nama_mk'),
+            'nama_desc' => $query->orderByDesc('mata_kuliah.nama_mk'),
+            'kode'      => $query->orderBy('mata_kuliah.kode_mk'),
+            default     => $query
+                ->orderByRaw('CASE WHEN user_course_accesses.last_accessed_at IS NULL THEN 1 ELSE 0 END ASC')
+                ->orderByDesc('user_course_accesses.last_accessed_at')
+                ->orderBy('mata_kuliah.nama_mk'),
+        };
+
+        return $query->withCount(['materi', 'tugas', 'mahasiswa']);
+    }
+
+    /** Total courses accessible to the user (ignoring search/status filters). */
+    public static function totalForUser(User $user): int
+    {
+        return match (true) {
+            $user->isMahasiswa() => $user->mataKuliahDiikuti()->count(),
+            $user->isDosen()     => $user->mataKuliahDiampu()->count(),
+            default              => self::count(),
+        };
     }
 }

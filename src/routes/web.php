@@ -31,7 +31,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // FR-05 Mata Kuliah (P003 - P006)
+    // FR-04 & FR-05 Mata Kuliah (P002 - P006)
+    Route::get('/matakuliah', [MataKuliahController::class, 'index'])->name('matakuliah.index');
     Route::get('/matakuliah/{mataKuliah}', [MataKuliahController::class, 'show'])->name('matakuliah.show');
     Route::post('/matakuliah/{mataKuliah}/materi', [MateriController::class, 'store'])->name('materi.store');
     Route::post('/matakuliah/{mataKuliah}/tugas', [TugasController::class, 'store'])->name('tugas.store');

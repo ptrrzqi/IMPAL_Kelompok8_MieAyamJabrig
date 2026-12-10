@@ -35,7 +35,7 @@
                     <a class="nav-link fw-semibold {{ request()->routeIs('dashboard') ? 'text-danger' : 'text-secondary' }}" href="{{ route('dashboard') }}">Dashboard</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link fw-semibold {{ request()->routeIs('matakuliah.*', 'tugas.*') ? 'text-danger' : 'text-secondary' }}" href="{{ route('dashboard') }}#mata-kuliah">Mata Kuliah</a>
+                    <a class="nav-link fw-semibold {{ request()->routeIs('matakuliah.*', 'tugas.*') ? 'text-danger' : 'text-secondary' }}" href="{{ route('matakuliah.index') }}">Mata Kuliah</a>
                 </li>
             </ul>
             @endauth

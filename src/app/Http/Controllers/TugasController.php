@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\MataKuliah;
 use App\Models\Tugas;
+use App\Models\UserCourseAccess;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -51,6 +52,8 @@ class TugasController extends Controller
         $user = Auth::user();
         $mk   = $tugas->mataKuliah;
         abort_unless($mk->canBeAccessedBy($user), 403, 'Anda tidak terdaftar pada mata kuliah ini.');
+
+        UserCourseAccess::touchAccess($user, $mk);
 
         $canManage = $mk->canBeManagedBy($user);
         $submission = $tugas->pengumpulan()->where('mahasiswa_id', $user->id)->first();

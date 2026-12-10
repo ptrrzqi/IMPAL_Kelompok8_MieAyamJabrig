@@ -6,6 +6,7 @@ use App\Models\MataKuliah;
 use App\Models\PengumpulanTugas;
 use App\Models\Tugas;
 use App\Models\User;
+use App\Models\UserCourseAccess;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -140,5 +141,57 @@ class CourseTest extends TestCase
         $p = PengumpulanTugas::first();
 
         $this->actingAs($dosen2)->patch(route('pengumpulan.nilai', $p), ['nilai' => 10])->assertForbidden();
+    }
+
+    public function test_dashboard_limits_preview_to_five_courses_sorted_by_last_accessed_desc_with_view_more(): void
+    {
+        // Enroll student in 2 extra courses (total 6)
+        $extra1 = MataKuliah::create([
+            'kode_mk' => 'CSG9A1', 'nama_mk' => 'Keamanan Siber', 'dosen_id' => $this->dosen->id,
+            'semester' => 'Ganjil 2026/2027', 'status_aktif' => true, 'warna' => '#ed1e28',
+        ]);
+        $extra2 = MataKuliah::create([
+            'kode_mk' => 'CSG9B2', 'nama_mk' => 'Jaringan Komputer', 'dosen_id' => $this->dosen->id,
+            'semester' => 'Ganjil 2026/2027', 'status_aktif' => true, 'warna' => '#18212f',
+        ]);
+        $extra1->mahasiswa()->attach($this->mhs->id, ['status_course' => 'aktif', 'progress' => 0]);
+        $extra2->mahasiswa()->attach($this->mhs->id, ['status_course' => 'aktif', 'progress' => 0]);
+
+        // Set explicit access timestamps so extra2 is newest, extra1 is second newest
+        UserCourseAccess::create(['user_id' => $this->mhs->id, 'matakuliah_id' => $extra1->id, 'last_accessed_at' => now()->subMinutes(10)]);
+        UserCourseAccess::create(['user_id' => $this->mhs->id, 'matakuliah_id' => $extra2->id, 'last_accessed_at' => now()->subMinute()]);
+
+        $response = $this->actingAs($this->mhs)->get('/dashboard');
+        $response->assertOk()
+            ->assertSee('View More')
+            ->assertSee(route('matakuliah.index'), false)
+            ->assertSee('Menampilkan 5 dari 6 mata kuliah')
+            ->assertSeeInOrder(['Jaringan Komputer', 'Keamanan Siber']);
+
+        $this->assertCount(5, $response->viewData('courses'));
+
+        // Dedicated /matakuliah page shows all 6 courses
+        $fullPage = $this->actingAs($this->mhs)->get(route('matakuliah.index'));
+        $fullPage->assertOk()
+            ->assertSee('Jaringan Komputer')
+            ->assertSee('Keamanan Siber');
+        $this->assertCount(6, $fullPage->viewData('courses'));
+    }
+
+    public function test_opening_a_course_records_last_accessed_and_moves_it_to_top_of_dashboard(): void
+    {
+        $basisData = MataKuliah::where('kode_mk', 'CSG3J3')->firstOrFail();
+
+        $this->actingAs($this->mhs)->get(route('matakuliah.show', $basisData))->assertOk();
+
+        $this->assertDatabaseHas('user_course_accesses', [
+            'user_id' => $this->mhs->id,
+            'matakuliah_id' => $basisData->id,
+        ]);
+
+        $response = $this->actingAs($this->mhs)->get('/dashboard');
+        $response->assertOk();
+        $firstCourse = $response->viewData('courses')->first();
+        $this->assertSame($basisData->id, $firstCourse->id);
     }
 }
