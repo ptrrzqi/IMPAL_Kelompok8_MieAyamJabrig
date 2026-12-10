@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\GradePengumpulanRequest;
+use App\Http\Requests\StorePengumpulanRequest;
 use App\Models\PengumpulanTugas;
 use App\Models\Tugas;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -15,33 +17,22 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class PengumpulanTugasController extends Controller
 {
-    public function store(Request $request, Tugas $tugas): RedirectResponse
+    public function store(StorePengumpulanRequest $request, Tugas $tugas): RedirectResponse
     {
         $user = Auth::user();
         $mk = $tugas->mataKuliah;
 
-        abort_unless($user->isMahasiswa() && $mk->canBeAccessedBy($user), 403, 'Hanya mahasiswa terdaftar yang dapat mengumpulkan tugas.');
-
         if ($tugas->isBelumDibuka()) {
-            return back()->withErrors(['file' => 'Tugas belum dibuka.']);
+            return back()->withErrors(['file' => __('lms.messages.task_not_open')]);
         }
         if ($tugas->isLewatDeadline()) {
-            return back()->withErrors(['file' => 'Batas waktu pengumpulan sudah lewat.']);
+            return back()->withErrors(['file' => __('lms.messages.task_past_deadline')]);
         }
 
         $existing = $tugas->pengumpulan()->where('mahasiswa_id', $user->id)->first();
         if ($existing?->nilai !== null) {
-            return back()->withErrors(['file' => 'Tugas sudah dinilai dan tidak dapat diubah.']);
+            return back()->withErrors(['file' => __('lms.messages.task_already_graded')]);
         }
-
-        $request->validate([
-            'file' => ['required', 'file', 'max:51200', 'mimes:pdf,doc,docx,zip,rar,ppt,pptx,xls,xlsx,txt,png,jpg,jpeg'],
-            'catatan' => ['nullable', 'string', 'max:1000'],
-        ], [
-            'file.required' => 'Pilih file tugas yang akan diunggah.',
-            'file.max' => 'Ukuran file maksimal 50 MB.',
-            'file.mimes' => 'Format file tidak didukung.',
-        ]);
 
         if ($existing) {
             Storage::disk('local')->delete($existing->file_tugas);
@@ -53,38 +44,28 @@ class PengumpulanTugasController extends Controller
             [
                 'file_tugas' => $file->store("pengumpulan/{$tugas->id}", 'local'),
                 'nama_file' => $file->getClientOriginalName(),
-                'catatan' => $request->input('catatan'),
+                'catatan' => $request->validated('catatan'),
                 'waktu_kumpul' => now(),
             ]
         );
 
         $mk->recalculateProgress($user);
 
-        return back()->with('success', $existing ? 'Pengumpulan tugas berhasil diperbarui.' : 'Tugas berhasil dikumpulkan.');
+        return back()->with('success', $existing ? __('lms.messages.submission_updated') : __('lms.messages.submission_created'));
     }
 
     public function download(PengumpulanTugas $pengumpulan): StreamedResponse
     {
-        $user = Auth::user();
-        $allowed = (int) $pengumpulan->mahasiswa_id === (int) $user->id
-            || $pengumpulan->tugas->mataKuliah->canBeManagedBy($user);
-        abort_unless($allowed, 403);
+        Gate::authorize('download', $pengumpulan);
         abort_unless(Storage::disk('local')->exists($pengumpulan->file_tugas), 404);
 
         return Storage::disk('local')->download($pengumpulan->file_tugas, $pengumpulan->nama_file);
     }
 
-    public function nilai(Request $request, PengumpulanTugas $pengumpulan): RedirectResponse
+    public function nilai(GradePengumpulanRequest $request, PengumpulanTugas $pengumpulan): RedirectResponse
     {
-        abort_unless($pengumpulan->tugas->mataKuliah->canBeManagedBy(Auth::user()), 403, 'Hanya dosen pengampu yang dapat memberi nilai.');
+        $pengumpulan->update($request->validated());
 
-        $data = $request->validate([
-            'nilai' => ['required', 'numeric', 'min:0', 'max:100'],
-            'feedback' => ['nullable', 'string', 'max:2000'],
-        ]);
-
-        $pengumpulan->update($data);
-
-        return back()->with('success', "Nilai untuk {$pengumpulan->mahasiswa->name} berhasil disimpan.");
+        return back()->with('success', __('lms.messages.grade_saved', ['name' => $pengumpulan->mahasiswa->name]));
     }
 }
