@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard')
+@section('title', __('lms.dashboard.page_title'))
 
 @section('content')
 <div class="row g-4">
@@ -18,11 +18,11 @@
             <div class="position-relative" style="z-index: 1; max-width: 700px;">
                 <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill text-white mb-3" style="background-color: rgba(255,255,255,0.2); font-size: 0.75rem; letter-spacing: 0.5px; font-weight: 600;">
                     <span class="rounded-circle bg-white" style="width: 6px; height: 6px;"></span>
-                    SESI TERAUTENTIKASI SEBAGAI {{ strtoupper($user->role_badge) }}
+                    {{ __('lms.dashboard.auth_badge', ['role' => strtoupper($user->role_badge)]) }}
                 </div>
-                <h1 class="display-6 fw-bold mb-2">Selamat Datang, {{ $user->name }}!</h1>
+                <h1 class="display-6 fw-bold mb-2">{{ __('lms.dashboard.welcome', ['name' => $user->name]) }}</h1>
                 <p class="lead mb-0 text-white text-opacity-90" style="font-size: 1rem;">
-                    Portal pembelajaran digital LMS. Akses materi perkuliahan, forum diskusi, dan tugas akademik Anda di sini.
+                    {{ __('lms.dashboard.welcome_desc') }}
                 </p>
             </div>
         </div>
@@ -37,7 +37,7 @@
                         <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
                         <circle cx="12" cy="7" r="4"/>
                     </svg>
-                    Informasi Akun
+                    {{ __('lms.dashboard.account_info') }}
                 </h5>
 
                 <div class="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom">
@@ -59,20 +59,20 @@
                         <span class="fw-semibold text-dark">{{ $user->username }}</span>
                     </div>
                     <div class="d-flex justify-content-between py-1 border-bottom border-light">
-                        <span class="text-muted">Email</span>
+                        <span class="text-muted">{{ __('lms.dashboard.email_label') }}</span>
                         <span class="fw-semibold text-dark text-truncate" style="max-width: 180px;" title="{{ $user->email }}">{{ $user->email }}</span>
                     </div>
                     <div class="d-flex justify-content-between py-1 border-bottom border-light">
-                        <span class="text-muted">Program Studi</span>
-                        <span class="fw-semibold text-dark">{{ $user->prodi ?? 'Umum' }}</span>
+                        <span class="text-muted">{{ __('lms.dashboard.prodi_label') }}</span>
+                        <span class="fw-semibold text-dark">{{ $user->prodi ?? 'LMS Portal' }}</span>
                     </div>
                     <div class="d-flex justify-content-between py-1 border-bottom border-light">
-                        <span class="text-muted">Status Akun</span>
-                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">Aktif &bull; Terverifikasi</span>
+                        <span class="text-muted">{{ __('lms.dashboard.status_label') }}</span>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">{{ __('lms.dashboard.status_active') }}</span>
                     </div>
                     <div class="d-flex justify-content-between py-1">
-                        <span class="text-muted">Waktu Masuk</span>
-                        <span class="fw-medium text-dark">{{ now()->setTimezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB</span>
+                        <span class="text-muted">{{ __('lms.dashboard.login_time') }}</span>
+                        <span class="fw-medium text-dark">{{ now()->setTimezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB</span>
                     </div>
                 </div>
 
@@ -87,7 +87,7 @@
                             <polyline points="16 17 21 12 16 7"/>
                             <line x1="21" y1="12" x2="9" y2="12"/>
                         </svg>
-                        Keluar dari Akun (Logout)
+                        {{ __('lms.dashboard.logout_full') }}
                     </button>
                 </form>
             </div>

@@ -20,6 +20,17 @@ Route::get('/', function () {
     return Auth::check() ? redirect()->route('dashboard') : redirect()->route('login');
 });
 
+// Locale Switcher (accessible from Login page)
+Route::get('/locale/{locale}', function (string $locale) {
+    if (! in_array($locale, ['id', 'en'], true)) {
+        abort(400);
+    }
+
+    session(['locale' => $locale]);
+
+    return back()->withCookie(cookie('lms_locale', $locale, 60 * 24 * 365));
+})->name('locale.switch');
+
 // Guest Authentication Routes (FR-01 / L001)
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');

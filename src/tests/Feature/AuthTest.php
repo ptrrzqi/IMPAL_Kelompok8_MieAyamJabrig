@@ -126,4 +126,48 @@ class AuthTest extends TestCase
         $response->assertSessionHas('status');
         $this->assertFalse(Auth::check());
     }
+
+    public function test_login_page_shows_pure_indonesian_by_default(): void
+    {
+        $response = $this->get('/login');
+
+        $response->assertOk()
+            ->assertSee('Portal pembelajaran aman')
+            ->assertSee('BELAJAR TANPA BATAS')
+            ->assertSee('Halo, selamat datang di LMS')
+            ->assertDontSee('Secure learning portal')
+            ->assertDontSee('LEARN WITHOUT BOUNDARIES');
+    }
+
+    public function test_locale_can_be_switched_to_english_on_login_and_persists_to_dashboard(): void
+    {
+        $this->from('/login')->get('/locale/en')
+            ->assertRedirect('/login')
+            ->assertSessionHas('locale', 'en')
+            ->assertCookie('lms_locale', 'en');
+
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('Secure learning portal')
+            ->assertSee('LEARN WITHOUT BOUNDARIES')
+            ->assertSee('Sign in to LMS');
+
+        $user = User::where('username', '103012400346')->first();
+
+        $this->actingAs($user)->get('/dashboard')
+            ->assertOk()
+            ->assertSee('Welcome, Budi Mahasiswa Pratama!')
+            ->assertSee('Course Overview')
+            ->assertSee('View More')
+            ->assertSee('Sign Out');
+
+        $this->actingAs($user)->get('/matakuliah')
+            ->assertOk()
+            ->assertSee('Course List');
+    }
+
+    public function test_invalid_locale_is_rejected(): void
+    {
+        $this->get('/locale/fr')->assertStatus(400);
+    }
 }

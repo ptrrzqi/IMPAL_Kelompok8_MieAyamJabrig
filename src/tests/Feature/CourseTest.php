@@ -163,7 +163,7 @@ class CourseTest extends TestCase
 
         $response = $this->actingAs($this->mhs)->get('/dashboard');
         $response->assertOk()
-            ->assertSee('View More')
+            ->assertSee('Lihat Selengkapnya')
             ->assertSee(route('matakuliah.index'), false)
             ->assertSee('Menampilkan 5 dari 6 mata kuliah')
             ->assertSeeInOrder(['Jaringan Komputer', 'Keamanan Siber']);

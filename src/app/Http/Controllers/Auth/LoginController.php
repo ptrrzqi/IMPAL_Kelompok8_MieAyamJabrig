@@ -58,8 +58,8 @@ class LoginController extends Controller
             'username' => ['required', 'string'],
             'password' => ['required', 'string'],
         ], [
-            'username.required' => 'Mohon isi Username, NIM, atau NIP Anda.',
-            'password.required' => 'Mohon masukkan kata sandi Anda.',
+            'username.required' => __('lms.auth.username_required'),
+            'password.required' => __('lms.auth.password_required'),
         ]);
 
         $throttleKey = $this->throttleKey($request);
@@ -67,7 +67,7 @@ class LoginController extends Controller
         if (RateLimiter::tooManyAttempts($throttleKey, $this->maxAttempts)) {
             $seconds = RateLimiter::availableIn($throttleKey);
             throw ValidationException::withMessages([
-                'username' => "Terlalu banyak percobaan masuk yang gagal. Silakan coba kembali dalam {$seconds} detik.",
+                'username' => __('lms.auth.too_many_attempts', ['seconds' => $seconds]),
             ]);
         }
 
@@ -132,7 +132,7 @@ class LoginController extends Controller
         return back()
             ->withInput($request->only('username', 'remember'))
             ->withErrors([
-                'username' => 'Kredensial yang Anda masukkan salah. Periksa kembali NIM/NIP/Username dan kata sandi Anda.',
+                'username' => __('lms.auth.invalid_credentials'),
             ]);
     }
 
@@ -141,13 +141,19 @@ class LoginController extends Controller
      */
     public function logout(Request $request): RedirectResponse
     {
+        $locale = $request->session()->get('locale');
+
         Auth::logout();
         $this->userData = null;
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')->with('status', 'Anda telah berhasil keluar dari akun LMS.');
+        if ($locale) {
+            $request->session()->put('locale', $locale);
+        }
+
+        return redirect()->route('login')->with('status', __('lms.auth.logged_out'));
     }
 
     /**

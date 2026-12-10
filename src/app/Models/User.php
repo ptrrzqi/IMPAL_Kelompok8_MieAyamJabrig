@@ -86,9 +86,9 @@ class User extends Authenticatable
     public function getRoleBadgeAttribute(): string
     {
         return match ($this->role) {
-            self::ROLE_MAHASISWA => 'Mahasiswa',
-            self::ROLE_DOSEN     => 'Dosen',
-            self::ROLE_ADMIN     => 'Administrator',
+            self::ROLE_MAHASISWA => __('lms.roles.mahasiswa'),
+            self::ROLE_DOSEN     => __('lms.roles.dosen'),
+            self::ROLE_ADMIN     => __('lms.roles.administrator'),
             default              => ucfirst($this->role),
         };
     }
