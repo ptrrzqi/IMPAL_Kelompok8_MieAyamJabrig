@@ -29,7 +29,7 @@
             @endif
             @if($canManage)
                 <div class="d-flex gap-2 mt-2 justify-content-md-end">
-                    <button class="btn btn-light btn-sm rounded-pill fw-semibold" data-bs-toggle="modal" data-bs-target="#modalMateri">{{ __('lms.course.add_material') }}</button>
+                    <button class="btn btn-outline-light btn-sm rounded-pill fw-semibold" data-bs-toggle="modal" data-bs-target="#modalMateri">{{ __('lms.course.add_material') }}</button>
                     <button class="btn btn-outline-light btn-sm rounded-pill fw-semibold" data-bs-toggle="modal" data-bs-target="#modalTugas">{{ __('lms.course.add_assignment') }}</button>
                 </div>
             @endif
