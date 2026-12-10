@@ -1,0 +1,39 @@
+# Production / NixOS Server overlay for Centralized Cloudflare Tunnel (`tunnel_net`).
+# Activated automatically on the server by `setup.sh` via:
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml
+#
+# Cloudflare Zero Trust Public Hostname:
+#   Subdomain : lms (or any subdomain on aselaboratory.com)
+#   Type      : HTTP
+#   URL       : lms-web:80
+services:
+  web:
+    container_name: lms-web
+    ports: !reset []
+    expose:
+      - "80"
+    networks:
+      - lms
+      - tunnel_net
+
+  app:
+    container_name: lms-app
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: ${APP_URL:-https://lms.aselaboratory.com}
+      APP_KEY: ${APP_KEY:?APP_KEY missing - run ./setup.sh first}
+      AUTO_MIGRATE: ${AUTO_MIGRATE:-true}
+
+  db:
+    container_name: lms-db
+    expose:
+      - "3306"
+    networks:
+      - lms
+      - tunnel_net
+
+networks:
+  tunnel_net:
+    external: true
+

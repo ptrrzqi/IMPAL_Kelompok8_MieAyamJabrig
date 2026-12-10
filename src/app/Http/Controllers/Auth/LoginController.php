@@ -147,7 +147,7 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')->with('status', 'Anda telah berhasil keluar dari akun CeLOE LMS.');
+        return redirect()->route('login')->with('status', 'Anda telah berhasil keluar dari akun LMS.');
     }
 
     /**

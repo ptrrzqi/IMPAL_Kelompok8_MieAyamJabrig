@@ -16,6 +16,36 @@ Mata kuliah Implementasi Perangkat Lunak - Telkom University, Semester 5.
 
 ---
 
+## Progress Implementasi (24 November 2026)
+
+| Kode | Fitur | Status | Keterangan |
+| :-: | :--- | :-: | :--- |
+| FR-01 | Login | ✅ Selesai | Login NIM/NIP/username/email, rate limit, logout, redirect dashboard |
+| FR-04 | Main Course | ✅ Selesai | Daftar mata kuliah dari database, pencarian, filter status, pengurutan, progress, halaman *Tidak Terdaftar* (P001, P002) |
+| FR-05 | Mata Kuliah | ✅ Selesai | Detail per minggu (P003), dosen upload materi & tugas (P004/P005), mahasiswa unduh materi & *Add Submission* (P006), dosen menilai + feedback, kontrol akses per peran |
+| FR-02 | Notifikasi | ⏳ Berikutnya | |
+| FR-03 | Kalender | ⏳ Berikutnya | |
+| FR-06 | Integrasi Zoom | ⏳ Berikutnya | |
+| FR-07 | Forum Diskusi | ⏳ Berikutnya | |
+| FR-08 | OCW | ⏳ Berikutnya | |
+
+Seluruh fitur **Must Have** (FR-01, FR-04, FR-05) sudah berjalan dengan database.
+
+### Akun demo (password: `password123`)
+
+| Peran | Username | Keterangan |
+| :--- | :--- | :--- |
+| Mahasiswa | `103012400346` | Terdaftar di 4 mata kuliah (1 selesai) |
+| Mahasiswa | `103012400417` | Terdaftar di 2 mata kuliah |
+| Mahasiswa | `103012400022` | Belum terdaftar (demo halaman *Tidak Terdaftar*) |
+| Dosen | `19850101201012` | Pengampu CSG3H3 & CSG3I3 |
+| Dosen | `19900215201503` | Pengampu CSG3J3 & CSG2A3 |
+| Admin | `admin.lms` | Akses semua mata kuliah |
+
+Reset data demo: `.\dev.ps1 -ResetDb` (menjalankan `migrate:fresh --seed`).
+
+---
+
 ## Daftar Isi
 
 1. [Tentang Proyek](#1-tentang-proyek)
@@ -133,8 +163,9 @@ IMPAL_Kelompok8_MieAyamJabrig/
 │   └── vite.config.js               Konfigurasi Vite bundler
 ├── docker-compose.yml               Konfigurasi stack container production/server
 ├── docker-compose.override.yml      Override otomatis untuk dev lokal (bind-mount source, live Vite reload)
-├── setup.ps1                        Script inisialisasi otomatis untuk Windows dev
+├── setup.ps1                        Script inisialisasi otomatis untuk Windows dev (Docker)
 ├── dev.ps1                          Script daily development (menjalankan stack + live reload)
+├── run-local.ps1                    Script lokal Windows tanpa Docker (PHP + SQLite, otomatis first-time setup)
 ├── setup.sh                         Script inisialisasi otomatis untuk server NixOS/Linux
 ├── .env.example                     Template environment variabel
 ├── .gitattributes                   Enforce LF line-endings untuk kompatibilitas container Linux
@@ -168,7 +199,7 @@ IMPAL_Kelompok8_MieAyamJabrig/
 
 ### 5.3 Cara Menjalankan
 
-#### A. Lingkungan Dev Lokal (Windows)
+#### A. Lingkungan Dev Lokal (Windows — Docker)
 Cukup jalankan satu perintah:
 ```powershell
 .\setup.ps1
@@ -184,7 +215,51 @@ Untuk pengembangan sehari-hari berikutnya:
 .\dev.ps1
 ```
 
-#### B. Lingkungan Server (NixOS)
+#### B. Lingkungan Dev Lokal (Windows — Tanpa Docker / PHP + SQLite)
+
+Jika tidak menggunakan Docker, aplikasi dapat dijalankan langsung melalui `.\run-local.ps1`. Script ini sudah otomatis menangani *first-time setup* (`composer install`, pembuatan `src/.env`, `APP_KEY`, build aset Vite, serta migrasi & seeding database demo).
+
+1. **Prasyarat (Install Sekali Saja):**
+   - **PHP >= 8.3 (disarankan PHP 8.4):**
+     ```powershell
+     winget install --id PHP.PHP.8.4 -e --source winget
+     ```
+     Setelah selesai, **tutup lalu buka ulang PowerShell**, kemudian verifikasi dengan `php -v` dan `where.exe php`.
+     > Jika sebelumnya ada XAMPP dan `php -v` masih menampilkan versi lama (< 8.3), buka **Environment Variables → Path** lalu pindahkan folder PHP 8.4 ke atas `C:\xampp\php`, kemudian buka ulang PowerShell.
+   - **Node.js (LTS):** unduh dari https://nodejs.org/ (untuk `npm run build` aset Vite pertama kali).
+   - **Composer (Opsional):** tidak wajib di-install manual; jika `composer` tidak ada di `PATH`, `.\run-local.ps1` otomatis mengunduh `composer.phar` sementara ke `%TEMP%`.
+
+2. **Aktifkan Ekstensi PHP (`php.ini`) — Cukup Sekali:**
+   Jalankan di PowerShell untuk otomatis membuat & mengonfigurasi `php.ini` pada PHP yang sedang aktif:
+   ```powershell
+   $phpDir = Split-Path (Get-Command php).Source
+   $ini = Join-Path $phpDir "php.ini"
+   if (-not (Test-Path $ini)) { Copy-Item (Join-Path $phpDir "php.ini-development") $ini }
+   $c = Get-Content $ini -Raw
+   $c = $c -replace '(?m)^;extension_dir = "ext"', 'extension_dir = "ext"'
+   foreach ($ext in @('curl','fileinfo','mbstring','openssl','pdo_sqlite','sqlite3','zip')) {
+       $c = $c -replace "(?m)^;extension=$ext\b", "extension=$ext"
+   }
+   [System.IO.File]::WriteAllText($ini, $c, (New-Object System.Text.UTF8Encoding $false))
+   php -m | Select-String "sqlite"
+   ```
+   Pastikan output terakhir menampilkan `pdo_sqlite` dan `sqlite3`.
+
+3. **Jalankan Project (First-Time Setup & Harian):**
+   Buka PowerShell di folder root repository, lalu jalankan:
+   ```powershell
+   .\run-local.ps1
+   ```
+   > Jika PowerShell menolak menjalankan script (`running scripts is disabled`), izinkan sekali saja dengan:
+   > ```powershell
+   > Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+   > ```
+   Setelah selesai, buka **http://localhost:8000** (tekan `Ctrl + C` untuk berhenti). Untuk reset database ke data demo awal:
+   ```powershell
+   .\run-local.ps1 -ResetDb
+   ```
+
+#### C. Lingkungan Server (NixOS)
 1. **Opsi Modul Deklaratif (Direkomendasikan):**
    Salin atau import `nixos/lms.nix` ke dalam `/etc/nixos/configuration.nix`:
    ```nix

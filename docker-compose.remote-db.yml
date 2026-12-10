@@ -1,0 +1,40 @@
+# Local dev overlay: connects the local Docker Laravel app to the remote
+# MariaDB 11 instance hosted on NixOS via a Cloudflare Zero Trust TCP tunnel.
+#
+# Usage:
+#   .\dev.ps1 -RemoteDb
+#   (or set USE_REMOTE_DB=true in .env and run .\dev.ps1)
+services:
+  # Prevent the local MariaDB container from starting in remote-DB mode
+  db:
+    profiles: ["local-only"]
+
+  # Client-side TCP proxy (`cloudflared access tcp`), NOT a tunnel connector.
+  # Does not require TUNNEL_TOKEN and does not conflict with the NixOS tunnel.
+  db-tunnel:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command:
+      - access
+      - tcp
+      - --hostname
+      - ${REMOTE_DB_HOSTNAME:-lms-db.aselaboratory.com}
+      - --url
+      - 0.0.0.0:3306
+    ports:
+      # Also lets local GUI tools (DBeaver/TablePlus/HeidiSQL) connect to 127.0.0.1:13306
+      - "127.0.0.1:${REMOTE_DB_LOCAL_PORT:-13306}:3306"
+    networks: [lms]
+
+  app:
+    environment:
+      DB_CONNECTION: mariadb
+      DB_HOST: db-tunnel
+      DB_PORT: "3306"
+      DB_DATABASE: ${DB_DATABASE:-lms}
+      DB_USERNAME: ${DB_USERNAME:-lms}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD missing in .env (must match NixOS lms-db password)}
+      AUTO_MIGRATE: ${AUTO_MIGRATE:-true}
+    depends_on: !reset
+      - db-tunnel
+

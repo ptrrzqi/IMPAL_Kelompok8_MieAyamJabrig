@@ -18,7 +18,7 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     /**
-     * Role constants matching CeLOE LMS specification
+     * Role constants matching LMS specification
      */
     public const ROLE_MAHASISWA = 'mahasiswa';
     public const ROLE_DOSEN     = 'dosen';
@@ -35,6 +35,25 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /** Mata kuliah yang diikuti mahasiswa (tabel main_course). */
+    public function mataKuliahDiikuti(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(MataKuliah::class, 'main_course', 'user_id', 'matakuliah_id')
+            ->withPivot(['status_course', 'progress'])
+            ->withTimestamps();
+    }
+
+    /** Mata kuliah yang diampu dosen. */
+    public function mataKuliahDiampu(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(MataKuliah::class, 'dosen_id');
+    }
+
+    public function pengumpulanTugas(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(PengumpulanTugas::class, 'mahasiswa_id');
     }
 
     /**
@@ -94,12 +113,12 @@ class User extends Authenticatable
     public function getUserData(): array
     {
         return [
-            'userId'   => $this->username,
-            'name'     => $this->name,
-            'email'    => $this->email,
-            'role'     => $this->role,
-            'prodi'    => $this->prodi,
-            'phone'    => $this->phone,
+            'userId' => $this->username,
+            'name'   => $this->name,
+            'email'  => $this->email,
+            'role'   => $this->role,
+            'prodi'  => $this->prodi,
+            'phone'  => $this->phone,
         ];
     }
 }

@@ -1,0 +1,40 @@
+# Standalone MariaDB 11 stack for NixOS Server (aselabhead@nixos).
+# Joins the centralized Cloudflare Tunnel network (`tunnel_net`) without
+# running a duplicate cloudflared container or exposing port 3306 publicly.
+#
+# Start on NixOS:
+#   docker compose -f docker-compose.db.yml up -d
+services:
+  lms-db:
+    image: mariadb:11
+    container_name: lms-db
+    restart: unless-stopped
+    expose:
+      - "3306"
+    environment:
+      MARIADB_DATABASE: ${DB_DATABASE:-lms}
+      MARIADB_USER: ${DB_USERNAME:-lms}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD missing - run ./nixos/setup-db.sh first}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD missing - run ./nixos/setup-db.sh first}
+      TZ: Asia/Jakarta
+    volumes:
+      - ${DB_DATA_PATH:-lms_db_data}:/var/lib/mysql
+      - ./docker/mariadb/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - lms_db_net
+      - tunnel_net
+
+networks:
+  lms_db_net: {}
+  tunnel_net:
+    external: true
+
+volumes:
+  lms_db_data: {}
+

@@ -16,13 +16,13 @@
             </svg>
 
             <div class="position-relative" style="z-index: 1; max-width: 700px;">
-                <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-white bg-opacity-20 text-white mb-3" style="font-size: 0.75rem; letter-spacing: 0.5px; font-weight: 600;">
+                <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill text-white mb-3" style="background-color: rgba(255,255,255,0.2); font-size: 0.75rem; letter-spacing: 0.5px; font-weight: 600;">
                     <span class="rounded-circle bg-white" style="width: 6px; height: 6px;"></span>
                     SESI TERAUTENTIKASI SEBAGAI {{ strtoupper($user->role_badge) }}
                 </div>
                 <h1 class="display-6 fw-bold mb-2">Selamat Datang, {{ $user->name }}!</h1>
                 <p class="lead mb-0 text-white text-opacity-90" style="font-size: 1rem;">
-                    Portal pembelajaran digital CeLOE LMS Telkom University. Akses materi perkuliahan, forum diskusi, dan tugas akademik Anda di sini.
+                    Portal pembelajaran digital LMS. Akses materi perkuliahan, forum diskusi, dan tugas akademik Anda di sini.
                 </p>
             </div>
         </div>
@@ -59,12 +59,12 @@
                         <span class="fw-semibold text-dark">{{ $user->username }}</span>
                     </div>
                     <div class="d-flex justify-content-between py-1 border-bottom border-light">
-                        <span class="text-muted">Email SSO</span>
+                        <span class="text-muted">Email</span>
                         <span class="fw-semibold text-dark text-truncate" style="max-width: 180px;" title="{{ $user->email }}">{{ $user->email }}</span>
                     </div>
                     <div class="d-flex justify-content-between py-1 border-bottom border-light">
                         <span class="text-muted">Program Studi</span>
-                        <span class="fw-semibold text-dark">{{ $user->prodi ?? 'Telkom University' }}</span>
+                        <span class="fw-semibold text-dark">{{ $user->prodi ?? 'Umum' }}</span>
                     </div>
                     <div class="d-flex justify-content-between py-1 border-bottom border-light">
                         <span class="text-muted">Status Akun</span>
@@ -94,58 +94,6 @@
         </div>
     </div>
 
-    <!-- Course Overview Preview (DPPL B-01 P002_HalamanMainCourse) -->
-    <div class="col-12 col-lg-8">
-        <div class="card border-0 shadow-sm rounded-4 h-100">
-            <div class="card-body p-4">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h5 class="fw-bold mb-0 d-flex align-items-center gap-2" style="color: #1e293b;">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ed1e28" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
-                            <path d="M6 6h10M6 10h10"/>
-                        </svg>
-                        Mata Kuliah Terdaftar (P002)
-                    </h5>
-                    <span class="badge text-secondary border bg-light small rounded-pill px-2.5 py-1">Semester Ganjil 2026/2027</span>
-                </div>
-
-                <div class="row g-3 mt-1">
-                    @forelse($courses as $course)
-                        <div class="col-12">
-                            <div class="card border border-light-subtle rounded-3 hover-shadow transition p-3">
-                                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
-                                    <div class="d-flex align-items-center gap-3">
-                                        <div class="rounded-3 d-flex align-items-center justify-content-center text-white fw-bold"
-                                             style="width: 48px; height: 48px; background-color: {{ $course['color'] }}; font-size: 0.75rem;">
-                                            {{ substr($course['code'], 0, 3) }}
-                                        </div>
-                                        <div>
-                                            <div class="d-flex align-items-center gap-2">
-                                                <span class="badge bg-secondary-subtle text-secondary rounded-pill" style="font-size: 0.7rem;">{{ $course['code'] }}</span>
-                                                <span class="text-muted" style="font-size: 0.75rem;">{{ $course['semester'] }}</span>
-                                            </div>
-                                            <h6 class="fw-bold mb-1 mt-0.5 text-dark">{{ $course['name'] }}</h6>
-                                            <div class="text-muted small">Dosen: {{ $course['instructor'] }}</div>
-                                        </div>
-                                    </div>
-                                    <div class="text-md-end pt-2 pt-md-0" style="min-width: 140px;">
-                                        <div class="d-flex justify-content-between align-items-center small text-muted mb-1">
-                                            <span>Progress</span>
-                                            <span class="fw-bold text-dark">{{ $course['progress'] }}%</span>
-                                        </div>
-                                        <div class="progress" style="height: 6px;">
-                                            <div class="progress-bar" role="progressbar" style="width: {{ $course['progress'] }}%; background-color: {{ $course['color'] }};" aria-valuenow="{{ $course['progress'] }}" aria-valuemin="0" aria-valuemax="100"></div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    @empty
-                        <div class="col-12 text-center text-muted py-4">Belum ada mata kuliah yang terdaftar.</div>
-                    @endforelse
-                </div>
-            </div>
-        </div>
-    </div>
+    @include('dashboard._courses')
 </div>
 @endsection
