@@ -4,9 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * Entity: Project/Task Submission (DPPL #5).
+ *
+ * @property Carbon $waktu_kumpul
  */
 class PengumpulanTugas extends Model
 {
@@ -24,11 +27,13 @@ class PengumpulanTugas extends Model
         ];
     }
 
+    /** @return BelongsTo<Tugas, $this> */
     public function tugas(): BelongsTo
     {
         return $this->belongsTo(Tugas::class, 'tugas_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function mahasiswa(): BelongsTo
     {
         return $this->belongsTo(User::class, 'mahasiswa_id');

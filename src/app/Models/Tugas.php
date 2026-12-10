@@ -26,11 +26,13 @@ class Tugas extends Model
         ];
     }
 
+    /** @return BelongsTo<MataKuliah, $this> */
     public function mataKuliah(): BelongsTo
     {
         return $this->belongsTo(MataKuliah::class, 'matakuliah_id');
     }
 
+    /** @return HasMany<PengumpulanTugas, $this> */
     public function pengumpulan(): HasMany
     {
         return $this->hasMany(PengumpulanTugas::class, 'tugas_id');

@@ -43,6 +43,9 @@ jobs:
       - name: Check PHP code style (Laravel Pint)
         run: vendor/bin/pint --test
 
+      - name: Static analysis (Larastan / PHPStan)
+        run: vendor/bin/phpstan analyse --memory-limit=512M
+
       - name: Run automated tests (PHPUnit)
         run: php artisan test
 

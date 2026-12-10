@@ -120,9 +120,7 @@ class CourseSeeder extends Seeder
         }
 
         foreach ($mk as $course) {
-            foreach ($course->mahasiswa as $m) {
-                $course->recalculateProgress($m);
-            }
+            $course->recalculateAllProgress();
         }
         // Mata kuliah yang sudah selesai dianggap 100%
         $mk['CSG2A3']->mahasiswa()->updateExistingPivot($mhs1->id, ['progress' => 100]);

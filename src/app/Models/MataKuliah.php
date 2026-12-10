@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Entity: Course / Database Course (DPPL #4, #5).
@@ -24,11 +25,13 @@ class MataKuliah extends Model
         return ['status_aktif' => 'boolean'];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function dosen(): BelongsTo
     {
         return $this->belongsTo(User::class, 'dosen_id');
     }
 
+    /** @return BelongsToMany<User, $this> */
     public function mahasiswa(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'main_course', 'matakuliah_id', 'user_id')
@@ -36,11 +39,13 @@ class MataKuliah extends Model
             ->withTimestamps();
     }
 
+    /** @return HasMany<Materi, $this> */
     public function materi(): HasMany
     {
         return $this->hasMany(Materi::class, 'matakuliah_id');
     }
 
+    /** @return HasMany<Tugas, $this> */
     public function tugas(): HasMany
     {
         return $this->hasMany(Tugas::class, 'matakuliah_id');
@@ -74,6 +79,52 @@ class MataKuliah extends Model
         $this->mahasiswa()->updateExistingPivot($mahasiswa->id, ['progress' => $progress]);
 
         return $progress;
+    }
+
+    /**
+     * Batch-recalculate progress for all enrolled students in this course (eliminates N+1 queries).
+     */
+    public function recalculateAllProgress(): void
+    {
+        $total = $this->tugas()->count();
+        $now = now();
+
+        DB::transaction(function () use ($total, $now) {
+            if ($total === 0) {
+                DB::table('main_course')
+                    ->where('matakuliah_id', $this->id)
+                    ->update(['progress' => 0, 'updated_at' => $now]);
+
+                return;
+            }
+
+            $counts = PengumpulanTugas::query()
+                ->join('tugas', 'tugas.id', '=', 'pengumpulan_tugas.tugas_id')
+                ->where('tugas.matakuliah_id', $this->id)
+                ->selectRaw('pengumpulan_tugas.mahasiswa_id, COUNT(*) as done_count')
+                ->groupBy('pengumpulan_tugas.mahasiswa_id')
+                ->pluck('done_count', 'mahasiswa_id');
+
+            // Reset students with zero submissions in one query
+            DB::table('main_course')
+                ->where('matakuliah_id', $this->id)
+                ->whereNotIn('user_id', $counts->keys()->all())
+                ->update(['progress' => 0, 'updated_at' => $now]);
+
+            // Group updates by computed percentage to minimize UPDATE statements
+            $byProgress = [];
+            foreach ($counts as $userId => $done) {
+                $pct = (int) round(((int) $done / $total) * 100);
+                $byProgress[$pct][] = (int) $userId;
+            }
+
+            foreach ($byProgress as $pct => $userIds) {
+                DB::table('main_course')
+                    ->where('matakuliah_id', $this->id)
+                    ->whereIn('user_id', $userIds)
+                    ->update(['progress' => $pct, 'updated_at' => $now]);
+            }
+        });
     }
 
     /**

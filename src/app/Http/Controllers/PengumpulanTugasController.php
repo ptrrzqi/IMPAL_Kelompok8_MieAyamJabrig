@@ -6,6 +6,7 @@ use App\Http\Requests\GradePengumpulanRequest;
 use App\Http\Requests\StorePengumpulanRequest;
 use App\Models\PengumpulanTugas;
 use App\Models\Tugas;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -19,6 +20,7 @@ class PengumpulanTugasController extends Controller
 {
     public function store(StorePengumpulanRequest $request, Tugas $tugas): RedirectResponse
     {
+        /** @var User $user */
         $user = Auth::user();
         $mk = $tugas->mataKuliah;
 

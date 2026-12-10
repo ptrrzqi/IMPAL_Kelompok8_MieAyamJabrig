@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreTugasRequest;
 use App\Models\MataKuliah;
 use App\Models\Tugas;
+use App\Models\User;
 use App\Models\UserCourseAccess;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -28,9 +29,7 @@ class TugasController extends Controller
         $tugas->save();
 
         // progress mahasiswa berubah karena total tugas bertambah
-        foreach ($mataKuliah->mahasiswa as $m) {
-            $mataKuliah->recalculateProgress($m);
-        }
+        $mataKuliah->recalculateAllProgress();
 
         return back()->with('success', __('lms.messages.task_added'));
     }
@@ -40,6 +39,7 @@ class TugasController extends Controller
     {
         Gate::authorize('view', $tugas);
 
+        /** @var User $user */
         $user = Auth::user();
         $mk = $tugas->mataKuliah;
 
@@ -80,9 +80,7 @@ class TugasController extends Controller
         }
         $tugas->delete();
 
-        foreach ($mk->mahasiswa as $m) {
-            $mk->recalculateProgress($m);
-        }
+        $mk->recalculateAllProgress();
 
         return redirect()->route('matakuliah.show', $mk)->with('success', __('lms.messages.task_deleted'));
     }
