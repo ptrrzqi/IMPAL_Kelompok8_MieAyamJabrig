@@ -16,20 +16,20 @@ Mata kuliah Implementasi Perangkat Lunak - Telkom University, Semester 5.
 
 ---
 
-## Progress Implementasi (24 November 2026)
+## Progress Implementasi (11 Desember 2026)
 
 | Kode | Fitur | Status | Keterangan |
 | :-: | :--- | :-: | :--- |
-| FR-01 | Login | ✅ Selesai | Login NIM/NIP/username/email, rate limit, logout, redirect dashboard |
-| FR-04 | Main Course | ✅ Selesai | Daftar mata kuliah dari database, pencarian, filter status, pengurutan, progress, halaman *Tidak Terdaftar* (P001, P002) |
+| FR-01 | Login | ✅ Selesai | Login NIM/NIP/username/email, rate limit, logout, redirect dashboard, dukungan bahasa ID/EN |
+| FR-03 | Kalender | ✅ Selesai | Kalender bulanan & agenda harian (K001–K005), sinkron otomatis tenggat tugas, event ujian/kuis & event global, filter jenis & MK, kelola event (Admin/Dosen), serta blok Pengingat Deadline Tugas per mata kuliah di Dashboard |
+| FR-04 | Main Course | ✅ Selesai | Ringkasan 5 MK terakhir diakses di Dashboard + halaman khusus `/matakuliah` (*Lihat Selengkapnya*), pencarian, filter status, pengurutan, progress, halaman *Tidak Terdaftar* (P001, P002) |
 | FR-05 | Mata Kuliah | ✅ Selesai | Detail per minggu (P003), dosen upload materi & tugas (P004/P005), mahasiswa unduh materi & *Add Submission* (P006), dosen menilai + feedback, kontrol akses per peran |
 | FR-02 | Notifikasi | ⏳ Berikutnya | |
-| FR-03 | Kalender | ⏳ Berikutnya | |
 | FR-06 | Integrasi Zoom | ⏳ Berikutnya | |
 | FR-07 | Forum Diskusi | ⏳ Berikutnya | |
 | FR-08 | OCW | ⏳ Berikutnya | |
 
-Seluruh fitur **Must Have** (FR-01, FR-04, FR-05) sudah berjalan dengan database.
+Seluruh fitur **Must Have** (FR-01, FR-04, FR-05) serta **FR-03 Kalender** sudah berjalan dengan database dan terverifikasi lewat 32 automated test (`php artisan test`).
 
 ### Akun demo (password: `password123`)
 
