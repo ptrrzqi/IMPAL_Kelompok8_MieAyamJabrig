@@ -20,7 +20,7 @@ class PengumpulanTugas extends Model
     {
         return [
             'waktu_kumpul' => 'datetime',
-            'nilai'        => 'decimal:2',
+            'nilai' => 'decimal:2',
         ];
     }
 

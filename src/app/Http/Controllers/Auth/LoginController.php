@@ -76,10 +76,10 @@ class LoginController extends Controller
 
         return [
             'credentials' => [
-                $field     => $input,
+                $field => $input,
                 'password' => $request->input('password'),
             ],
-            'remember'    => $request->boolean('remember', true),
+            'remember' => $request->boolean('remember', true),
             'throttleKey' => $throttleKey,
         ];
     }
@@ -94,6 +94,7 @@ class LoginController extends Controller
             /** @var User $authenticatedUser */
             $authenticatedUser = Auth::user();
             $this->userData = $authenticatedUser;
+
             return true;
         }
 
@@ -161,6 +162,6 @@ class LoginController extends Controller
      */
     protected function throttleKey(Request $request): string
     {
-        return Str::transliterate(Str::lower($request->input('username')) . '|' . $request->ip());
+        return Str::transliterate(Str::lower($request->input('username')).'|'.$request->ip());
     }
 }

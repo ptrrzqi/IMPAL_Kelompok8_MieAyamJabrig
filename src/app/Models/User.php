@@ -7,6 +7,8 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -21,8 +23,10 @@ class User extends Authenticatable
      * Role constants matching LMS specification
      */
     public const ROLE_MAHASISWA = 'mahasiswa';
-    public const ROLE_DOSEN     = 'dosen';
-    public const ROLE_ADMIN     = 'admin';
+
+    public const ROLE_DOSEN = 'dosen';
+
+    public const ROLE_ADMIN = 'admin';
 
     /**
      * Get the attributes that should be cast.
@@ -38,7 +42,7 @@ class User extends Authenticatable
     }
 
     /** Mata kuliah yang diikuti mahasiswa (tabel main_course). */
-    public function mataKuliahDiikuti(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    public function mataKuliahDiikuti(): BelongsToMany
     {
         return $this->belongsToMany(MataKuliah::class, 'main_course', 'user_id', 'matakuliah_id')
             ->withPivot(['status_course', 'progress'])
@@ -46,12 +50,12 @@ class User extends Authenticatable
     }
 
     /** Mata kuliah yang diampu dosen. */
-    public function mataKuliahDiampu(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function mataKuliahDiampu(): HasMany
     {
         return $this->hasMany(MataKuliah::class, 'dosen_id');
     }
 
-    public function pengumpulanTugas(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function pengumpulanTugas(): HasMany
     {
         return $this->hasMany(PengumpulanTugas::class, 'mahasiswa_id');
     }
@@ -87,9 +91,9 @@ class User extends Authenticatable
     {
         return match ($this->role) {
             self::ROLE_MAHASISWA => __('lms.roles.mahasiswa'),
-            self::ROLE_DOSEN     => __('lms.roles.dosen'),
-            self::ROLE_ADMIN     => __('lms.roles.administrator'),
-            default              => ucfirst($this->role),
+            self::ROLE_DOSEN => __('lms.roles.dosen'),
+            self::ROLE_ADMIN => __('lms.roles.administrator'),
+            default => ucfirst($this->role),
         };
     }
 
@@ -100,8 +104,8 @@ class User extends Authenticatable
     {
         return match ($this->role) {
             self::ROLE_MAHASISWA => 'NIM',
-            self::ROLE_DOSEN     => 'NIP',
-            default              => 'Username',
+            self::ROLE_DOSEN => 'NIP',
+            default => 'Username',
         };
     }
 
@@ -114,12 +118,11 @@ class User extends Authenticatable
     {
         return [
             'userId' => $this->username,
-            'name'   => $this->name,
-            'email'  => $this->email,
-            'role'   => $this->role,
-            'prodi'  => $this->prodi,
-            'phone'  => $this->phone,
+            'name' => $this->name,
+            'email' => $this->email,
+            'role' => $this->role,
+            'prodi' => $this->prodi,
+            'phone' => $this->phone,
         ];
     }
 }
-

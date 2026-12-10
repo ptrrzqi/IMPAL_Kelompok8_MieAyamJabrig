@@ -22,7 +22,7 @@ class Tugas extends Model
     {
         return [
             'waktu_buka' => 'datetime',
-            'deadline'   => 'datetime',
+            'deadline' => 'datetime',
         ];
     }
 
@@ -50,9 +50,9 @@ class Tugas extends Model
     public function getStatusLabelAttribute(): string
     {
         return match (true) {
-            $this->isBelumDibuka()   => __('lms.task.status_unopened'),
+            $this->isBelumDibuka() => __('lms.task.status_unopened'),
             $this->isLewatDeadline() => __('lms.task.status_closed'),
-            default                  => __('lms.task.status_open'),
+            default => __('lms.task.status_open'),
         };
     }
 }

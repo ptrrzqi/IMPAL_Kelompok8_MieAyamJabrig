@@ -19,7 +19,7 @@ class CourseSeeder extends Seeder
         $password = Hash::make('password123');
 
         $dosen1 = User::where('username', '19850101201012')->firstOrFail();
-        $mhs1   = User::where('username', '103012400346')->firstOrFail();
+        $mhs1 = User::where('username', '103012400346')->firstOrFail();
 
         $dosen2 = User::updateOrCreate(['username' => '19900215201503'], [
             'name' => 'Ahmad Fauzi, S.Kom., M.Kom.', 'email' => 'dosen2@lms.local',
@@ -83,7 +83,7 @@ class CourseSeeder extends Seeder
                 $course->materi()->create([
                     'minggu_ke' => $minggu, 'judul_materi' => "Materi {$minggu}: {$judul}",
                     'deskripsi' => "Slide perkuliahan minggu ke-{$minggu}.",
-                    'file_path' => $path, 'file_name' => "{$kode}_Minggu{$minggu}_" . str_replace([' ', '&'], ['_', 'dan'], $judul) . '.pdf',
+                    'file_path' => $path, 'file_name' => "{$kode}_Minggu{$minggu}_".str_replace([' ', '&'], ['_', 'dan'], $judul).'.pdf',
                 ]);
             }
 
@@ -137,21 +137,21 @@ class CourseSeeder extends Seeder
             '<< /Type /Catalog /Pages 2 0 R >>',
             '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
             '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
-            '<< /Length ' . strlen($stream) . " >>\nstream\n{$stream}\nendstream",
+            '<< /Length '.strlen($stream)." >>\nstream\n{$stream}\nendstream",
             '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
         ];
         $out = "%PDF-1.4\n";
         $offsets = [];
         foreach ($objs as $i => $obj) {
             $offsets[] = strlen($out);
-            $out .= ($i + 1) . " 0 obj\n{$obj}\nendobj\n";
+            $out .= ($i + 1)." 0 obj\n{$obj}\nendobj\n";
         }
         $xref = strlen($out);
-        $out .= "xref\n0 " . (count($objs) + 1) . "\n0000000000 65535 f \n";
+        $out .= "xref\n0 ".(count($objs) + 1)."\n0000000000 65535 f \n";
         foreach ($offsets as $o) {
             $out .= sprintf("%010d 00000 n \n", $o);
         }
 
-        return $out . "trailer\n<< /Size " . (count($objs) + 1) . " /Root 1 0 R >>\nstartxref\n{$xref}\n%%EOF";
+        return $out."trailer\n<< /Size ".(count($objs) + 1)." /Root 1 0 R >>\nstartxref\n{$xref}\n%%EOF";
     }
 }

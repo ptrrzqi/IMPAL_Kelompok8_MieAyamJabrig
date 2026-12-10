@@ -117,10 +117,10 @@ class MataKuliah extends Model
         }
 
         match ($sort) {
-            'nama_asc'  => $query->orderBy('mata_kuliah.nama_mk'),
+            'nama_asc' => $query->orderBy('mata_kuliah.nama_mk'),
             'nama_desc' => $query->orderByDesc('mata_kuliah.nama_mk'),
-            'kode'      => $query->orderBy('mata_kuliah.kode_mk'),
-            default     => $query
+            'kode' => $query->orderBy('mata_kuliah.kode_mk'),
+            default => $query
                 ->orderByRaw('CASE WHEN user_course_accesses.last_accessed_at IS NULL THEN 1 ELSE 0 END ASC')
                 ->orderByDesc('user_course_accesses.last_accessed_at')
                 ->orderBy('mata_kuliah.nama_mk'),
@@ -134,8 +134,8 @@ class MataKuliah extends Model
     {
         return match (true) {
             $user->isMahasiswa() => $user->mataKuliahDiikuti()->count(),
-            $user->isDosen()     => $user->mataKuliahDiampu()->count(),
-            default              => self::count(),
+            $user->isDosen() => $user->mataKuliahDiampu()->count(),
+            default => self::count(),
         };
     }
 }

@@ -16,10 +16,10 @@ class MataKuliahController extends Controller
      */
     public function index(Request $request): View
     {
-        $user   = Auth::user();
-        $q      = trim((string) $request->query('q', ''));
+        $user = Auth::user();
+        $q = trim((string) $request->query('q', ''));
         $status = (string) $request->query('status', 'semua');
-        $sort   = (string) $request->query('sort', 'terakhir_diakses');
+        $sort = (string) $request->query('sort', 'terakhir_diakses');
 
         $courses = MataKuliah::queryForUser($user, $q, $status, $sort)->get();
         $totalTerdaftar = MataKuliah::totalForUser($user);

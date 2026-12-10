@@ -8,6 +8,8 @@ use App\Models\Tugas;
 use App\Models\User;
 use App\Models\UserCourseAccess;
 use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -21,7 +23,9 @@ class CourseTest extends TestCase
     use RefreshDatabase;
 
     private User $mhs;
+
     private User $dosen;
+
     private MataKuliah $impal;
 
     protected function setUp(): void
@@ -29,12 +33,12 @@ class CourseTest extends TestCase
         parent::setUp();
         Storage::fake('local');
         $this->withoutMiddleware([
-            \Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class,
-            \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+            PreventRequestForgery::class,
+            ValidateCsrfToken::class,
         ]);
         $this->seed(DatabaseSeeder::class);
 
-        $this->mhs   = User::where('username', '103012400346')->first();
+        $this->mhs = User::where('username', '103012400346')->first();
         $this->dosen = User::where('username', '19850101201012')->first();
         $this->impal = MataKuliah::where('kode_mk', 'CSG3H3')->first();
     }
@@ -198,12 +202,12 @@ class CourseTest extends TestCase
     public function test_tugas_rejects_disallowed_attachment_file_types(): void
     {
         $this->actingAs($this->dosen)->post(route('tugas.store', $this->impal), [
-            'minggu_ke'   => 5,
+            'minggu_ke' => 5,
             'judul_tugas' => 'Tugas Uji Keamanan',
-            'deskripsi'   => 'Test MIME validation',
-            'waktu_buka'  => now()->toDateTimeString(),
-            'deadline'    => now()->addWeek()->toDateTimeString(),
-            'lampiran'    => UploadedFile::fake()->create('exploit.php', 10, 'application/x-httpd-php'),
+            'deskripsi' => 'Test MIME validation',
+            'waktu_buka' => now()->toDateTimeString(),
+            'deadline' => now()->addWeek()->toDateTimeString(),
+            'lampiran' => UploadedFile::fake()->create('exploit.php', 10, 'application/x-httpd-php'),
         ])->assertSessionHasErrors('lampiran');
 
         $this->assertDatabaseMissing('tugas', ['judul_tugas' => 'Tugas Uji Keamanan']);

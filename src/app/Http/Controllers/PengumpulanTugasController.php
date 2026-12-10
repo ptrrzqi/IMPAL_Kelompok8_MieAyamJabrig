@@ -18,7 +18,7 @@ class PengumpulanTugasController extends Controller
     public function store(Request $request, Tugas $tugas): RedirectResponse
     {
         $user = Auth::user();
-        $mk   = $tugas->mataKuliah;
+        $mk = $tugas->mataKuliah;
 
         abort_unless($user->isMahasiswa() && $mk->canBeAccessedBy($user), 403, 'Hanya mahasiswa terdaftar yang dapat mengumpulkan tugas.');
 
@@ -35,12 +35,12 @@ class PengumpulanTugasController extends Controller
         }
 
         $request->validate([
-            'file'    => ['required', 'file', 'max:51200', 'mimes:pdf,doc,docx,zip,rar,ppt,pptx,xls,xlsx,txt,png,jpg,jpeg'],
+            'file' => ['required', 'file', 'max:51200', 'mimes:pdf,doc,docx,zip,rar,ppt,pptx,xls,xlsx,txt,png,jpg,jpeg'],
             'catatan' => ['nullable', 'string', 'max:1000'],
         ], [
             'file.required' => 'Pilih file tugas yang akan diunggah.',
-            'file.max'      => 'Ukuran file maksimal 50 MB.',
-            'file.mimes'    => 'Format file tidak didukung.',
+            'file.max' => 'Ukuran file maksimal 50 MB.',
+            'file.mimes' => 'Format file tidak didukung.',
         ]);
 
         if ($existing) {
@@ -51,9 +51,9 @@ class PengumpulanTugasController extends Controller
         PengumpulanTugas::updateOrCreate(
             ['tugas_id' => $tugas->id, 'mahasiswa_id' => $user->id],
             [
-                'file_tugas'   => $file->store("pengumpulan/{$tugas->id}", 'local'),
-                'nama_file'    => $file->getClientOriginalName(),
-                'catatan'      => $request->input('catatan'),
+                'file_tugas' => $file->store("pengumpulan/{$tugas->id}", 'local'),
+                'nama_file' => $file->getClientOriginalName(),
+                'catatan' => $request->input('catatan'),
                 'waktu_kumpul' => now(),
             ]
         );
@@ -79,7 +79,7 @@ class PengumpulanTugasController extends Controller
         abort_unless($pengumpulan->tugas->mataKuliah->canBeManagedBy(Auth::user()), 403, 'Hanya dosen pengampu yang dapat memberi nilai.');
 
         $data = $request->validate([
-            'nilai'    => ['required', 'numeric', 'min:0', 'max:100'],
+            'nilai' => ['required', 'numeric', 'min:0', 'max:100'],
             'feedback' => ['nullable', 'string', 'max:2000'],
         ]);
 

@@ -20,15 +20,15 @@ class TugasController extends Controller
         abort_unless($mataKuliah->canBeManagedBy(Auth::user()), 403, 'Hanya dosen pengampu yang dapat menambah tugas.');
 
         $data = $request->validate([
-            'minggu_ke'   => ['required', 'integer', 'min:1', 'max:16'],
+            'minggu_ke' => ['required', 'integer', 'min:1', 'max:16'],
             'judul_tugas' => ['required', 'string', 'max:255'],
-            'deskripsi'   => ['nullable', 'string', 'max:5000'],
-            'waktu_buka'  => ['required', 'date'],
-            'deadline'    => ['required', 'date', 'after:waktu_buka'],
-            'lampiran'    => ['nullable', 'file', 'max:51200', 'mimes:pdf,ppt,pptx,doc,docx,xls,xlsx,zip,rar,txt,png,jpg,jpeg'],
+            'deskripsi' => ['nullable', 'string', 'max:5000'],
+            'waktu_buka' => ['required', 'date'],
+            'deadline' => ['required', 'date', 'after:waktu_buka'],
+            'lampiran' => ['nullable', 'file', 'max:51200', 'mimes:pdf,ppt,pptx,doc,docx,xls,xlsx,zip,rar,txt,png,jpg,jpeg'],
         ], [
             'deadline.after' => 'Deadline harus setelah waktu tugas dibuka.',
-            'lampiran.max'   => 'Ukuran lampiran maksimal 50 MB.',
+            'lampiran.max' => 'Ukuran lampiran maksimal 50 MB.',
             'lampiran.mimes' => 'Format file lampiran tidak didukung.',
         ]);
 
@@ -51,7 +51,7 @@ class TugasController extends Controller
     public function show(Tugas $tugas): View
     {
         $user = Auth::user();
-        $mk   = $tugas->mataKuliah;
+        $mk = $tugas->mataKuliah;
         abort_unless($mk->canBeAccessedBy($user), 403, 'Anda tidak terdaftar pada mata kuliah ini.');
 
         UserCourseAccess::touchAccess($user, $mk);
