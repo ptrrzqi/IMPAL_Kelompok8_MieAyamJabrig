@@ -11,7 +11,7 @@
 </nav>
 
 {{-- Header mata kuliah --}}
-<div class="p-4 rounded-4 text-white shadow-sm mb-4" style="background: linear-gradient(135deg, {{ $mataKuliah->warna }} 0%, #18212f 100%);">
+<div class="p-4 rounded-4 text-white shadow-sm mb-3" style="background: linear-gradient(135deg, {{ $mataKuliah->warna }} 0%, #18212f 100%);">
     <div class="d-flex flex-column flex-md-row justify-content-between gap-3">
         <div>
             <span class="badge bg-white text-dark rounded-pill mb-2">{{ $mataKuliah->kode_mk }} &bull; {{ $mataKuliah->semester }}</span>
@@ -27,17 +27,20 @@
                 <div class="display-6 fw-bold">{{ $progress }}%</div>
             @endif
             @if($canManage)
-                <div class="d-flex gap-2 mt-2 justify-content-md-end">
+                <div class="d-flex flex-wrap gap-2 mt-2 justify-content-md-end">
                     <button class="btn btn-light btn-sm rounded-pill fw-semibold" data-bs-toggle="modal" data-bs-target="#modalMateri">+ Tambah Materi</button>
                     <button class="btn btn-outline-light btn-sm rounded-pill fw-semibold" data-bs-toggle="modal" data-bs-target="#modalTugas">+ Tambah Tugas</button>
+                    <button class="btn btn-outline-light btn-sm rounded-pill fw-semibold" data-bs-toggle="modal" data-bs-target="#modalTopikForum">+ Tambah Forum</button>
                 </div>
             @endif
         </div>
     </div>
 </div>
 
+@include('matakuliah._tabs', ['mataKuliah' => $mataKuliah, 'totalTopik' => $forumDiskusi->count()])
+
 <div class="row g-4">
-    {{-- P003 / P005: konten per minggu --}}
+    {{-- P003 / P005 / P008: konten per minggu (materi, tugas, & forum minggu) --}}
     <div class="{{ $canManage ? 'col-lg-8' : 'col-12' }}">
         @forelse($minggu as $m)
             <div class="card border-0 shadow-sm rounded-4 mb-3">
@@ -89,6 +92,22 @@
                                 </div>
                             </li>
                         @endforeach
+                        @foreach($forumDiskusi->where('minggu_ke', $m) as $forum)
+                            <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+                                <div>
+                                    <span class="badge bg-danger-subtle text-danger me-2">Forum</span>
+                                    <a href="{{ route('forum.show', [$mataKuliah, $forum]) }}" class="fw-semibold text-dark">{{ $forum->topik }}</a>
+                                    <div class="text-muted small ms-1">
+                                        Dibuat oleh {{ $forum->pembuat->name }} &bull; {{ $forum->posts_count }} tanggapan
+                                    </div>
+                                </div>
+                                <div class="flex-shrink-0">
+                                    <a href="{{ route('forum.show', [$mataKuliah, $forum]) }}" class="btn btn-sm btn-outline-danger rounded-pill">
+                                        {{ $canManage ? 'Buka Diskusi' : 'Isi Diskusi' }}
+                                    </a>
+                                </div>
+                            </li>
+                        @endforeach
                     </ul>
                 </div>
             </div>
@@ -121,6 +140,52 @@
 
 @if($canManage)
 @section('modals')
+{{-- P011: Modal buat forum diskusi per minggu (khusus dosen pengampu / admin) --}}
+<div class="modal fade" id="modalTopikForum" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <form class="modal-content rounded-4 border-0 shadow" method="POST" action="{{ route('forum.store', $mataKuliah) }}">
+            @csrf
+            <div class="modal-header border-0 pb-0 px-4 pt-4">
+                <div>
+                    <h5 class="modal-title fw-bold">Buat Forum Diskusi Mingguan</h5>
+                    <div class="text-muted small">{{ $mataKuliah->kode_mk }} &mdash; {{ $mataKuliah->nama_mk }}</div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body px-4 py-3">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Minggu Materi <span class="text-danger">*</span></label>
+                    <select name="minggu_ke" class="form-select" required>
+                        @for($i = 1; $i <= 16; $i++)
+                            @php $materiMingguIni = $mataKuliah->materi->where('minggu_ke', $i)->pluck('judul_materi')->implode(', '); @endphp
+                            <option value="{{ $i }}" @selected($i === ($minggu->first() ?? 1))>
+                                Minggu {{ $i }}{{ $materiMingguIni ? ' — ' . \Illuminate\Support\Str::limit($materiMingguIni, 65) : '' }}
+                            </option>
+                        @endfor
+                    </select>
+                    <div class="form-text">Forum diskusi akan terhubung ke materi pada minggu yang dipilih.</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Judul Topik Diskusi <span class="text-danger">*</span></label>
+                    <input type="text" name="topik" class="form-control" placeholder="Contoh: Diskusi Materi Minggu 2" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Instruksi / Pertanyaan Diskusi <span class="text-danger">*</span></label>
+                    <textarea name="deskripsi" class="form-control" rows="4" placeholder="Tuliskan pertanyaan atau arahan diskusi yang harus ditanggapi mahasiswa sesuai materi minggu ini..." required></textarea>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" value="1" id="mkForumIsPinned" name="is_pinned">
+                    <label class="form-check-label small" for="mkForumIsPinned">Sematkan topik di bagian atas forum</label>
+                </div>
+            </div>
+            <div class="modal-footer border-0 px-4 pb-4 pt-0">
+                <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-danger rounded-pill px-4 fw-semibold">Simpan Forum</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 {{-- P004: Upload materi --}}
 <div class="modal fade" id="modalMateri" tabindex="-1">
     <div class="modal-dialog">

@@ -26,7 +26,7 @@ Mata kuliah Implementasi Perangkat Lunak - Telkom University, Semester 5.
 | FR-02 | Notifikasi | ⏳ Berikutnya | |
 | FR-03 | Kalender | ⏳ Berikutnya | |
 | FR-06 | Integrasi Zoom | ⏳ Berikutnya | |
-| FR-07 | Forum Diskusi | ⏳ Berikutnya | |
+| FR-07 | Forum Diskusi | ✅ Selesai | Forum diskusi di dalam mata kuliah (P010–P013): dosen membuat forum per minggu materi, mahasiswa mengisi tanggapan sesuai materi minggu tersebut, dosen dapat menjawab secara opsional, moderasi pin/kunci/hapus, kontrol akses peserta mata kuliah |
 | FR-08 | OCW | ⏳ Berikutnya | |
 
 Seluruh fitur **Must Have** (FR-01, FR-04, FR-05) sudah berjalan dengan database.

@@ -52,7 +52,7 @@
                                     <h6 class="fw-bold mb-1 mt-1 text-dark">{{ $course->nama_mk }}</h6>
                                     <div class="text-muted small">
                                         Dosen: {{ $course->dosen->name ?? '-' }} &bull;
-                                        {{ $course->materi_count }} materi &bull; {{ $course->tugas_count }} tugas
+                                        {{ $course->materi_count }} materi &bull; {{ $course->tugas_count }} tugas &bull; {{ $course->forum_diskusi_count }} diskusi
                                         @unless($user->isMahasiswa()) &bull; {{ $course->mahasiswa_count }} mahasiswa @endunless
                                     </div>
                                 </div>

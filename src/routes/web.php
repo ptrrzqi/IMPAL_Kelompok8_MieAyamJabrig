@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ForumDiskusiController;
+use App\Http\Controllers\ForumPostController;
 use App\Http\Controllers\MataKuliahController;
 use App\Http\Controllers\MateriController;
 use App\Http\Controllers\PengumpulanTugasController;
@@ -46,4 +48,15 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/pengumpulan/{pengumpulan}/download', [PengumpulanTugasController::class, 'download'])->name('pengumpulan.download');
     Route::patch('/pengumpulan/{pengumpulan}/nilai', [PengumpulanTugasController::class, 'nilai'])->name('pengumpulan.nilai');
+
+    // FR-07 Forum Diskusi di dalam Mata Kuliah (P010 - P013)
+    Route::get('/matakuliah/{mataKuliah}/forum', [ForumDiskusiController::class, 'index'])->name('forum.index');
+    Route::post('/matakuliah/{mataKuliah}/forum', [ForumDiskusiController::class, 'store'])->name('forum.store');
+    Route::get('/matakuliah/{mataKuliah}/forum/{forumDiskusi}', [ForumDiskusiController::class, 'show'])->name('forum.show');
+    Route::patch('/matakuliah/{mataKuliah}/forum/{forumDiskusi}/pin', [ForumDiskusiController::class, 'togglePin'])->name('forum.pin');
+    Route::patch('/matakuliah/{mataKuliah}/forum/{forumDiskusi}/lock', [ForumDiskusiController::class, 'toggleLock'])->name('forum.lock');
+    Route::delete('/matakuliah/{mataKuliah}/forum/{forumDiskusi}', [ForumDiskusiController::class, 'destroy'])->name('forum.destroy');
+
+    Route::post('/matakuliah/{mataKuliah}/forum/{forumDiskusi}/post', [ForumPostController::class, 'store'])->name('forum.post.store');
+    Route::delete('/matakuliah/{mataKuliah}/forum/{forumDiskusi}/post/{forumPost}', [ForumPostController::class, 'destroy'])->name('forum.post.destroy');
 });

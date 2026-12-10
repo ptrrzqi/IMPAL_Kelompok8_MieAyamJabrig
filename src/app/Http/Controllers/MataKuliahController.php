@@ -26,7 +26,18 @@ class MataKuliahController extends Controller
             ->with(['pengumpulan' => fn ($q) => $q->where('mahasiswa_id', $user->id)])
             ->orderBy('minggu_ke')->orderBy('id')->get();
 
-        $minggu = $mataKuliah->materi->pluck('minggu_ke')->merge($tugas->pluck('minggu_ke'))->unique()->sort()->values();
+        $forumDiskusi = $mataKuliah->forumDiskusi()
+            ->with('pembuat')
+            ->withCount('posts')
+            ->orderByDesc('is_pinned')
+            ->latest('updated_at')
+            ->latest('id')
+            ->get();
+
+        $minggu = $mataKuliah->materi->pluck('minggu_ke')
+            ->merge($tugas->pluck('minggu_ke'))
+            ->merge($forumDiskusi->pluck('minggu_ke')->filter())
+            ->unique()->sort()->values();
         $canManage = $mataKuliah->canBeManagedBy($user);
         $mahasiswa = $canManage ? $mataKuliah->mahasiswa()->orderBy('name')->get() : collect();
 
@@ -34,6 +45,6 @@ class MataKuliahController extends Controller
             ? (int) optional($mataKuliah->mahasiswa()->whereKey($user->id)->first())->pivot?->progress
             : null;
 
-        return view('matakuliah.show', compact('mataKuliah', 'tugas', 'minggu', 'canManage', 'mahasiswa', 'progress'));
+        return view('matakuliah.show', compact('mataKuliah', 'tugas', 'forumDiskusi', 'minggu', 'canManage', 'mahasiswa', 'progress'));
     }
 }

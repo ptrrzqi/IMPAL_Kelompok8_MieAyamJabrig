@@ -48,7 +48,7 @@ class DashboardController extends Controller
             default     => $query->orderBy('nama_mk'),
         };
 
-        $courses = $query->withCount(['materi', 'tugas', 'mahasiswa'])->get();
+        $courses = $query->withCount(['materi', 'tugas', 'mahasiswa', 'forumDiskusi'])->get();
 
         // Total enrollment pengguna (tanpa filter) untuk membedakan "tidak terdaftar" vs "tidak ditemukan"
         $totalTerdaftar = match (true) {

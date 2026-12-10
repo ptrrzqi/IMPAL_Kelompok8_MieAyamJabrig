@@ -56,6 +56,16 @@ class User extends Authenticatable
         return $this->hasMany(PengumpulanTugas::class, 'mahasiswa_id');
     }
 
+    public function forumDiskusi(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(ForumDiskusi::class, 'user_id');
+    }
+
+    public function forumPosts(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(ForumPost::class, 'pengirim_id');
+    }
+
     /**
      * Check if user is a student (Mahasiswa)
      */
