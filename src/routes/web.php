@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\KalenderController;
 use App\Http\Controllers\MataKuliahController;
 use App\Http\Controllers\MateriController;
 use App\Http\Controllers\PengumpulanTugasController;
@@ -58,4 +59,10 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/pengumpulan/{pengumpulan}/download', [PengumpulanTugasController::class, 'download'])->name('pengumpulan.download');
     Route::patch('/pengumpulan/{pengumpulan}/nilai', [PengumpulanTugasController::class, 'nilai'])->name('pengumpulan.nilai');
+
+    // FR-03 Kalender (K001 - K005)
+    Route::get('/kalender', [KalenderController::class, 'index'])->name('kalender.index');
+    Route::post('/kalender', [KalenderController::class, 'store'])->name('kalender.store');
+    Route::patch('/kalender/{kalender}', [KalenderController::class, 'update'])->name('kalender.update');
+    Route::delete('/kalender/{kalender}', [KalenderController::class, 'destroy'])->name('kalender.destroy');
 });

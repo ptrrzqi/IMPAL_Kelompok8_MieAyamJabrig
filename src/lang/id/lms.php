@@ -17,6 +17,7 @@ return [
     'nav' => [
         'dashboard'   => 'Beranda',
         'courses'     => 'Mata Kuliah',
+        'calendar'    => 'Kalender',
         'logout'      => 'Keluar',
         'close'       => 'Tutup',
     ],
@@ -78,8 +79,11 @@ return [
         'taught_courses'   => 'Mata Kuliah yang Diampu',
         'all_courses'      => 'Semua Mata Kuliah',
         'showing_of'       => 'Menampilkan :shown dari :total mata kuliah',
-        'course_count'     => ':count mata kuliah',
-        'view_more'        => 'Lihat Selengkapnya',
+        'course_count'          => ':count mata kuliah',
+        'view_more'             => 'Lihat Selengkapnya',
+        'upcoming_deadlines'    => 'Pengingat Deadline Tugas',
+        'view_calendar'         => 'Lihat Kalender',
+        'no_upcoming_deadlines' => 'Belum ada deadline tugas mendatang.',
     ],
 
     'course' => [

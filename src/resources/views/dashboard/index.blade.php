@@ -95,5 +95,51 @@
     </div>
 
     @include('dashboard._courses')
+
+    <!-- Pengingat Deadline Tugas (di bawah bagian Mata Kuliah) -->
+    <div class="col-12">
+        <section class="bg-white border border-secondary-subtle rounded-4 overflow-hidden">
+            <div class="d-flex justify-content-between align-items-center px-4 py-3 border-bottom">
+                <h6 class="fw-bold mb-0 text-dark">{{ __('lms.dashboard.upcoming_deadlines') }}</h6>
+                <a href="{{ route('kalender.index') }}" class="small fw-semibold text-danger text-decoration-none">
+                    {{ __('lms.dashboard.view_calendar') }}
+                </a>
+            </div>
+
+            @if($tugasTerdekat->isNotEmpty())
+                <div class="p-4">
+                    <div class="row g-3">
+                        @foreach($tugasTerdekat->groupBy('matakuliah_id') as $daftarTugas)
+                            @php $mk = $daftarTugas->first()->mataKuliah; @endphp
+                            <div class="col-12 col-md-6">
+                                <div class="border border-secondary-subtle rounded-3 h-100 overflow-hidden bg-white">
+                                    <div class="px-3 py-2 bg-light border-bottom d-flex justify-content-between align-items-center gap-2">
+                                        <a href="{{ route('matakuliah.show', $mk) }}" class="fw-semibold small text-dark text-decoration-none text-truncate">
+                                            {{ $mk->kode_mk }} {{ $mk->nama_mk }}
+                                        </a>
+                                        <span class="small text-secondary text-nowrap">{{ $daftarTugas->count() }} {{ __('lms.course.assignments') }}</span>
+                                    </div>
+                                    <div class="list-group list-group-flush">
+                                        @foreach($daftarTugas as $t)
+                                            <a href="{{ route('tugas.show', $t) }}" class="list-group-item list-group-item-action px-3 py-2.5 d-flex justify-content-between align-items-center gap-2">
+                                                <span class="small fw-medium text-dark text-truncate">{{ $t->judul_tugas }}</span>
+                                                <time class="small text-danger text-nowrap" datetime="{{ $t->deadline->toIso8601String() }}">
+                                                    {{ $t->deadline->setTimezone('Asia/Jakarta')->translatedFormat('d M, H:i') }} WIB
+                                                </time>
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @else
+                <div class="px-4 py-4 text-center text-secondary small">
+                    {{ __('lms.dashboard.no_upcoming_deadlines') }}
+                </div>
+            @endif
+        </section>
+    </div>
 </div>
 @endsection

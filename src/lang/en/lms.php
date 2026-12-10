@@ -17,6 +17,7 @@ return [
     'nav' => [
         'dashboard'   => 'Dashboard',
         'courses'     => 'Courses',
+        'calendar'    => 'Calendar',
         'logout'      => 'Log Out',
         'close'       => 'Close',
     ],
@@ -78,8 +79,11 @@ return [
         'taught_courses'   => 'Courses Taught',
         'all_courses'      => 'All Courses',
         'showing_of'       => 'Showing :shown of :total courses',
-        'course_count'     => ':count courses',
-        'view_more'        => 'View More',
+        'course_count'          => ':count courses',
+        'view_more'             => 'View More',
+        'upcoming_deadlines'    => 'Assignment Deadline Reminders',
+        'view_calendar'         => 'View Calendar',
+        'no_upcoming_deadlines' => 'No upcoming assignment deadlines.',
     ],
 
     'course' => [

@@ -37,6 +37,9 @@
                 <li class="nav-item">
                     <a class="nav-link fw-semibold {{ request()->routeIs('matakuliah.*', 'tugas.*') ? 'text-danger' : 'text-secondary' }}" href="{{ route('matakuliah.index') }}">{{ __('lms.nav.courses') }}</a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link fw-semibold {{ request()->routeIs('kalender.*') ? 'text-danger' : 'text-secondary' }}" href="{{ route('kalender.index') }}">{{ __('lms.nav.calendar') }}</a>
+                </li>
             </ul>
             @endauth
             <div class="d-flex align-items-center gap-2 gap-md-3 ms-auto">

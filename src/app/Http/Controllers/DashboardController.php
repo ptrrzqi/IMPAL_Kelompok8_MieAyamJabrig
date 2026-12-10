@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\MataKuliah;
+use App\Models\Tugas;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
@@ -11,7 +12,8 @@ class DashboardController extends Controller
 {
     /**
      * P001 Home + P002 Main Course preview (FR-04):
-     * Displays up to 5 most recently accessed courses, with a "View More" link to /matakuliah.
+     * Displays up to 5 most recently accessed courses, with a "View More" link to /matakuliah,
+     * plus upcoming assignment deadline reminders below.
      */
     public function index(Request $request): View
     {
@@ -26,6 +28,17 @@ class DashboardController extends Controller
 
         $totalTerdaftar = MataKuliah::totalForUser($user);
 
+        $mkIds = (clone $query)->pluck('mata_kuliah.id');
+
+        $tugasTerdekat = $mkIds->isEmpty()
+            ? collect()
+            : Tugas::with('mataKuliah')
+                ->whereIn('matakuliah_id', $mkIds)
+                ->where('deadline', '>=', now())
+                ->orderBy('deadline')
+                ->limit(5)
+                ->get();
+
         return view('dashboard.index', compact(
             'user',
             'courses',
@@ -33,7 +46,8 @@ class DashboardController extends Controller
             'status',
             'sort',
             'totalTerdaftar',
-            'totalFiltered'
+            'totalFiltered',
+            'tugasTerdekat'
         ));
     }
 }
