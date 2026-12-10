@@ -44,6 +44,7 @@
             <p class="form-helper-text">{{ __('lms.auth.welcome_helper') }}</p>
         </div>
 
+        @if (config('app.demo_mode'))
         <!-- 1-Click Dummy Account Quick-Fill Switcher -->
         <div class="demo-role-section">
             <div class="demo-label">
@@ -73,6 +74,7 @@
                 </button>
             </div>
         </div>
+        @endif
 
         <!-- Server & Session Flash Alert Box -->
         @if ($errors->any())
@@ -243,12 +245,14 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('lms.nav.close') }}"></button>
             </div>
             <div class="modal-body text-secondary small py-3">
+                @if (config('app.demo_mode'))
                 <p class="mb-2">{{ __('lms.auth.help_intro') }}</p>
                 <ul class="mb-2 ps-3">
                     <li><strong>{{ __('lms.roles.mahasiswa') }}:</strong> NIM <code>103012400346</code> / {{ __('lms.auth.password_word') }}: <code>password123</code></li>
                     <li><strong>{{ __('lms.roles.dosen') }}:</strong> NIP <code>19850101201012</code> / {{ __('lms.auth.password_word') }}: <code>password123</code></li>
                     <li><strong>{{ __('lms.roles.admin') }}:</strong> Username <code>admin.lms</code> / {{ __('lms.auth.password_word') }}: <code>password123</code></li>
                 </ul>
+                @endif
                 <p class="mb-0 text-muted">{{ __('lms.auth.help_footer') }}</p>
             </div>
             <div class="modal-footer border-top-0 pt-0">

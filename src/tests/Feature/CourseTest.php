@@ -194,4 +194,18 @@ class CourseTest extends TestCase
         $firstCourse = $response->viewData('courses')->first();
         $this->assertSame($basisData->id, $firstCourse->id);
     }
+
+    public function test_tugas_rejects_disallowed_attachment_file_types(): void
+    {
+        $this->actingAs($this->dosen)->post(route('tugas.store', $this->impal), [
+            'minggu_ke'   => 5,
+            'judul_tugas' => 'Tugas Uji Keamanan',
+            'deskripsi'   => 'Test MIME validation',
+            'waktu_buka'  => now()->toDateTimeString(),
+            'deadline'    => now()->addWeek()->toDateTimeString(),
+            'lampiran'    => UploadedFile::fake()->create('exploit.php', 10, 'application/x-httpd-php'),
+        ])->assertSessionHasErrors('lampiran');
+
+        $this->assertDatabaseMissing('tugas', ['judul_tugas' => 'Tugas Uji Keamanan']);
+    }
 }

@@ -23,7 +23,11 @@ services:
       APP_DEBUG: "false"
       APP_URL: ${APP_URL:-https://lms.aselaboratory.com}
       APP_KEY: ${APP_KEY:?APP_KEY missing - run ./setup.sh first}
+      APP_DEMO_MODE: ${APP_DEMO_MODE:-true}
       AUTO_MIGRATE: ${AUTO_MIGRATE:-true}
+      SESSION_SECURE_COOKIE: "true"
+      SESSION_HTTP_ONLY: "true"
+      SESSION_SAME_SITE: "lax"
 
   db:
     container_name: lms-db

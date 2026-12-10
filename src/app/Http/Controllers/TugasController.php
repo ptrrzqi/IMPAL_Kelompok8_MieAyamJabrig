@@ -25,10 +25,11 @@ class TugasController extends Controller
             'deskripsi'   => ['nullable', 'string', 'max:5000'],
             'waktu_buka'  => ['required', 'date'],
             'deadline'    => ['required', 'date', 'after:waktu_buka'],
-            'lampiran'    => ['nullable', 'file', 'max:51200'],
+            'lampiran'    => ['nullable', 'file', 'max:51200', 'mimes:pdf,ppt,pptx,doc,docx,xls,xlsx,zip,rar,txt,png,jpg,jpeg'],
         ], [
             'deadline.after' => 'Deadline harus setelah waktu tugas dibuka.',
             'lampiran.max'   => 'Ukuran lampiran maksimal 50 MB.',
+            'lampiran.mimes' => 'Format file lampiran tidak didukung.',
         ]);
 
         $tugas = $mataKuliah->tugas()->make(collect($data)->except('lampiran')->all());

@@ -170,4 +170,14 @@ class AuthTest extends TestCase
     {
         $this->get('/locale/fr')->assertStatus(400);
     }
+
+    public function test_demo_accounts_can_be_hidden_via_demo_mode_config(): void
+    {
+        config(['app.demo_mode' => false]);
+
+        $this->get('/login')
+            ->assertOk()
+            ->assertDontSee('PILIH AKUN DEMO:')
+            ->assertDontSee('btnRoleMahasiswa');
+    }
 }
