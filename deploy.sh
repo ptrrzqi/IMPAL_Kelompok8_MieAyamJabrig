@@ -56,6 +56,15 @@ fi
 echo "[3/4] Rebuilding and restarting containers (DB & storage preserved)..."
 docker compose up -d --build
 
+echo "Waiting for lms-app to finish booting..."
+for _ in $(seq 1 45); do
+  status="$(docker inspect --format='{{.State.Health.Status}}' lms-app 2>/dev/null || true)"
+  if [ "$status" = "healthy" ]; then
+    break
+  fi
+  sleep 2
+done
+
 echo "[4/4] Running migrations and refreshing Laravel caches..."
 docker compose exec -T app php artisan migrate --force --no-interaction
 if [ "$RUN_SEED" = "true" ]; then

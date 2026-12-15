@@ -18,12 +18,14 @@ class Kalender extends Model
 
     public const JENIS = [
         'ujian' => 'Ujian / Kuis',
+        'zoom' => 'Zoom Meeting',
         'event_global' => 'Event Global',
         'lainnya' => 'Lainnya',
     ];
 
     public const WARNA = [
         'ujian' => '#d97706',
+        'zoom' => '#2d8cff',
         'event_global' => '#0f766e',
         'lainnya' => '#475569',
     ];

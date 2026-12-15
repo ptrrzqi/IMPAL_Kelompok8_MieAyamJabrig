@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\IntegrasiEksternal;
 use App\Models\MataKuliah;
 use App\Models\Materi;
 use App\Models\Notifikasi;
@@ -448,5 +449,41 @@ class NotifikasiService
 
             return null;
         }
+    }
+
+    /**
+     * Event: Zoom Meeting baru dijadwalkan (ZoomMeetingController::store).
+     */
+    public function notifikasiZoomMeetingBaru(IntegrasiEksternal $meeting, User $pembuat): void
+    {
+        $mk = $meeting->mataKuliah()->with(['mahasiswa'])->first();
+        if (! $mk) {
+            return;
+        }
+
+        $tautan = route('zoom.index', $mk, false);
+        $waktuTeks = $meeting->waktu_mulai->translatedFormat('d M Y, H:i');
+
+        foreach ($mk->mahasiswa as $mahasiswa) {
+            $this->kirim([
+                'user_id' => $mahasiswa->id,
+                'matakuliah_id' => $mk->id,
+                'kategori' => Notifikasi::KATEGORI_ZOOM,
+                'judul' => "Zoom Meeting: {$meeting->judul_meeting}",
+                'isi_pesan' => "Sesi Zoom Meeting untuk mata kuliah {$mk->nama_mk} dijadwalkan pada {$waktuTeks} ({$meeting->durasi} menit).",
+                'tautan' => $tautan,
+                'unique_key' => "zoom_baru_{$meeting->id}_u{$mahasiswa->id}",
+            ]);
+        }
+
+        $this->kirim([
+            'user_id' => $pembuat->id,
+            'matakuliah_id' => $mk->id,
+            'kategori' => Notifikasi::KATEGORI_ZOOM,
+            'judul' => "Zoom Meeting Dibuat: {$meeting->judul_meeting}",
+            'isi_pesan' => "Sesi Zoom Meeting pada {$mk->nama_mk} ({$waktuTeks}) berhasil dibuat dan dibagikan ke {$mk->mahasiswa->count()} mahasiswa.",
+            'tautan' => $tautan,
+            'unique_key' => "zoom_baru_{$meeting->id}_creator_{$pembuat->id}",
+        ]);
     }
 }

@@ -5,14 +5,16 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ForumDiskusiController;
 use App\Http\Controllers\ForumPostController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\KalenderController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MataKuliahController;
 use App\Http\Controllers\MateriController;
 use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\OcwController;
 use App\Http\Controllers\PengumpulanTugasController;
 use App\Http\Controllers\TugasController;
-use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\ZoomMeetingController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -22,20 +24,10 @@ use Illuminate\Support\Facades\Route;
 */
 
 // Root redirect
-Route::get('/', function () {
-    return Auth::check() ? redirect()->route('dashboard') : redirect()->route('login');
-});
+Route::get('/', HomeController::class);
 
 // Locale Switcher (accessible from Login page)
-Route::get('/locale/{locale}', function (string $locale) {
-    if (! in_array($locale, ['id', 'en'], true)) {
-        abort(400);
-    }
-
-    session(['locale' => $locale]);
-
-    return back()->withCookie(cookie('lms_locale', $locale, 60 * 24 * 365));
-})->name('locale.switch');
+Route::get('/locale/{locale}', [LocaleController::class, 'switch'])->name('locale.switch');
 
 // Public OpenCourseWare (FR-08 / P003 - P004) — accessible with or without login
 Route::get('/ocw', [OcwController::class, 'index'])->name('ocw.index');
@@ -61,12 +53,17 @@ Route::middleware('auth')->group(function () {
     Route::get('/tugas/{tugas}', [TugasController::class, 'show'])->name('tugas.show');
     Route::get('/tugas/{tugas}/lampiran', [TugasController::class, 'lampiran'])->name('tugas.lampiran');
     Route::get('/pengumpulan/{pengumpulan}/download', [PengumpulanTugasController::class, 'download'])->name('pengumpulan.download');
+
     // FR-03 Kalender (K001 - K005)
     Route::get('/kalender', [KalenderController::class, 'index'])->name('kalender.index');
 
     // FR-07 Forum Diskusi di dalam Mata Kuliah (P010 - P013)
     Route::get('/matakuliah/{mataKuliah}/forum', [ForumDiskusiController::class, 'index'])->name('forum.index');
     Route::get('/matakuliah/{mataKuliah}/forum/{forumDiskusi}', [ForumDiskusiController::class, 'show'])->name('forum.show');
+
+    // FR-06 Integrasi Eksternal - Zoom Meeting (Z001 - Z004)
+    Route::get('/matakuliah/{mataKuliah}/zoom', [ZoomMeetingController::class, 'index'])->name('zoom.index');
+    Route::get('/matakuliah/{mataKuliah}/zoom/{zoomMeeting}/start', [ZoomMeetingController::class, 'startHost'])->name('zoom.start');
 
     // FR-02 Notifikasi (N002 - N005)
     Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
@@ -101,5 +98,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/ocw', [OcwController::class, 'store'])->name('ocw.store');
         Route::patch('/ocw/{ocw}', [OcwController::class, 'update'])->whereNumber('ocw')->name('ocw.update');
         Route::delete('/ocw/{ocw}', [OcwController::class, 'destroy'])->whereNumber('ocw')->name('ocw.destroy');
+        Route::post('/matakuliah/{mataKuliah}/zoom', [ZoomMeetingController::class, 'store'])->name('zoom.store');
+        Route::patch('/matakuliah/{mataKuliah}/zoom/{zoomMeeting}', [ZoomMeetingController::class, 'update'])->name('zoom.update');
+        Route::delete('/matakuliah/{mataKuliah}/zoom/{zoomMeeting}', [ZoomMeetingController::class, 'destroy'])->name('zoom.destroy');
     });
 });

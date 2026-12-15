@@ -26,6 +26,8 @@ class Notifikasi extends Model
 
     public const KATEGORI_MATERI = 'materi';
 
+    public const KATEGORI_ZOOM = 'zoom';
+
     public const STATUS_BERHASIL = 'berhasil';
 
     public const STATUS_GAGAL = 'gagal';
@@ -37,6 +39,7 @@ class Notifikasi extends Model
         self::KATEGORI_PENILAIAN => 'Penilaian',
         self::KATEGORI_DEADLINE => 'Pengingat Deadline',
         self::KATEGORI_MATERI => 'Materi',
+        self::KATEGORI_ZOOM => 'Zoom Meeting',
     ];
 
     protected $fillable = [

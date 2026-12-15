@@ -23,6 +23,22 @@
                 </span>
             </a>
         </li>
+        <li class="nav-item">
+            @php
+                $zoomBadgeCount = $totalZoom ?? $mataKuliah->zoomMeetings()->count();
+            @endphp
+            <a href="{{ route('zoom.index', $mataKuliah) }}"
+               class="nav-link rounded-pill fw-semibold px-3 py-2 d-inline-flex align-items-center gap-2 {{ request()->routeIs('zoom.*') ? 'active bg-danger text-white' : 'text-secondary' }}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="23 7 16 12 23 17 23 7"/>
+                    <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+                </svg>
+                <span>{{ __('lms.zoom.tab_title') }}</span>
+                <span class="badge rounded-pill {{ request()->routeIs('zoom.*') ? 'bg-white text-danger' : 'bg-primary-subtle text-primary' }}">
+                    {{ $zoomBadgeCount }}
+                </span>
+            </a>
+        </li>
     </ul>
 
     @isset($tabAction)
