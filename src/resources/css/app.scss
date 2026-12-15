@@ -733,7 +733,7 @@ body.auth-body {
 
 // 11. OpenCourseWare (FR-08) — Unslop Editorial Catalog & Partial Red Band
 .ocw-hero-band {
-    background: linear-gradient(180deg, #c81721 0%, #a51119 100%);
+    background: linear-gradient(135deg, #18212f 0%, #9b0f15 100%);
     color: #ffffff;
     padding: 32px 0 68px;
     border-bottom: 1px solid rgba(15, 23, 42, 0.08);
@@ -921,7 +921,7 @@ body.auth-body {
 .ocw-card-cover {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: flex-end;
     height: 120px;
     padding: 16px 20px;
     color: #ffffff;
@@ -931,14 +931,6 @@ body.auth-body {
     &:hover {
         color: #ffffff;
     }
-}
-
-.ocw-card-cover-label {
-    font-size: 0.68rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    opacity: 0.78;
 }
 
 .ocw-card-cover-title {

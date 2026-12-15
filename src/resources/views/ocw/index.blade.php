@@ -60,7 +60,6 @@
                             </a>
                         @else
                             <a href="{{ route('ocw.show', $item) }}" class="ocw-card-cover">
-                                <span class="ocw-card-cover-label">OpenCourseWare</span>
                                 <span class="ocw-card-cover-title">{{ $item->localized_judul }}</span>
                             </a>
                         @endif
