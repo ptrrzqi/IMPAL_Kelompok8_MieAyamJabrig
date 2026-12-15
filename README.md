@@ -122,9 +122,10 @@ Prototipe berbasis web ini menggunakan data *dummy* dan seluruh komponennya dija
 | **Frontend / UI** | **Blade Template** + **Bootstrap 5 (SCSS)** | Merender antarmuka langsung dari *server*. Aset dikompilasi via **Vite** dan Bootstrap 5 terintegrasi. |
 | **Komponen Interaktif** | **JavaScript (ES6)** + **FullCalendar.js (CDN)** | Kalender bulanan/harian, interaksi *popup*, dan validasi *client-side*. |
 | **Database** | **MariaDB 11** (container) | Menyimpan seluruh data relasional pengguna, mata kuliah, tugas, forum, kalender, dan log notifikasi. Data di *named volume* / host bind path. |
-| **File Storage** | **Laravel Local Storage** pada **Docker volume** (`storage/app/public`) | Menyimpan materi PDF, banner OCW, dan berkas tugas mahasiswa (maks. **50 MB**). Volume dipersist di host NixOS. |
-| **Reverse Proxy / HTTPS** | **Nginx** / **Caddy** / **Traefik** (di host NixOS) | Terminasi **HTTPS** (Let's Encrypt) dan meneruskan trafik ke container web. |
-| **Manajemen DB (opsional)** | **phpMyAdmin** / **Adminer** (container, hanya dev) | Memudahkan pengecekan data *dummy*. Tidak diekspos ke publik pada produksi. |
+| **File Storage** | **Laravel Local Storage** pada **Docker volume** (`storage/app/public` & `private`) | Menyimpan materi PDF, banner OCW, dan berkas tugas mahasiswa (maks. **50 MB**) dengan allowlist MIME. Volume dipersist di host NixOS. |
+| **Reverse Proxy / HTTPS** | **Cloudflare Zero Trust Tunnel** (`cloudflared` pada `tunnel_net`) | Terminasi **HTTPS** otomatis tanpa membuka port publik (`80`/`443`/`3306`) di host NixOS. |
+| **Integrasi Eksternal** | **Zoom REST API v2** (Server-to-Server OAuth) | Pembuatan, pembaruan, peluncuran host (`start_url`), dan penghapusan Zoom Meeting langsung dari aplikasi. |
+| **CI & Kualitas Kode** | **GitHub Actions**, **Laravel Pint**, **Larastan/PHPStan (Level 5)**, **PHPUnit** | Pengecekan gaya kode PSR-12, analisis statis, pengujian otomatis, dan build Vite pada setiap push/PR. |
 
 ### Perbedaan dengan tech stack sebelumnya
 
@@ -147,55 +148,70 @@ Prototipe berbasis web ini menggunakan data *dummy* dan seluruh komponennya dija
 
 ```text
 IMPAL_Kelompok8_MieAyamJabrig/
+├── .github/workflows/ci.yml         Pipeline CI (Laravel Pint, PHPStan Level 5, PHPUnit, Vite build)
 ├── Design Document/                 Dokumen SKPL, DPPL, ERD, dan diagram arsitektur
 ├── docker/
 │   ├── php/                         Dockerfile (multi-stage), php.ini (upload 50M), entrypoint.sh
-│   ├── nginx/                       Dockerfile, default.conf (FastCGI upstream & upload limit)
+│   ├── nginx/                       Dockerfile, default.conf (FastCGI upstream, security headers, 50M)
 │   └── mariadb/init/                Script inisialisasi basis data (.sql)
 ├── nixos/
-│   └── lms.nix                      Modul deklaratif NixOS (direktori host, systemd autostart, auto backup)
+│   ├── lms.nix                      Modul opsional NixOS (backup MariaDB harian otomatis)
+│   └── setup-db.sh                  Script setup standalone MariaDB 11 pada tunnel_net
 ├── src/                             Aplikasi Laravel 13 (PHP 8.4)
-│   ├── app/Http/Controllers/        Control layer (DPPL)
+│   ├── app/Http/Controllers/        Control layer (Auth, Dashboard, MataKuliah, Forum, Kalender, Notifikasi, Zoom, OCW)
+│   ├── app/Http/Requests/           Form Request validation classes
+│   ├── app/Policies/                RBAC authorization policies
+│   ├── app/Services/                Layanan bisnis (NotifikasiService, ZoomService)
 │   ├── app/Models/                  Entity layer (DPPL)
 │   ├── database/migrations/         Skema basis data relasional
-│   ├── resources/views/             Boundary layer (auth, course, matakuliah, notifikasi, kalender, dll.)
+│   ├── lang/id/ & lang/en/          Lokalisasi penuh Bahasa Indonesia & English
+│   ├── resources/views/             Boundary layer & komponen Blade reusable
 │   ├── resources/css/ & js/         Bootstrap 5 SCSS & JavaScript via Vite
+│   ├── pint.json & phpstan.neon     Konfigurasi Laravel Pint & Larastan (Level 5)
 │   └── vite.config.js               Konfigurasi Vite bundler
-├── docker-compose.yml               Konfigurasi stack container production/server
-├── docker-compose.override.yml      Override otomatis untuk dev lokal (bind-mount source, live Vite reload)
-├── setup.ps1                        Script inisialisasi otomatis untuk Windows dev (Docker)
-├── dev.ps1                          Script daily development (menjalankan stack + live reload)
-├── run-local.ps1                    Script lokal Windows tanpa Docker (PHP + SQLite, otomatis first-time setup)
-├── setup.sh                         Script inisialisasi otomatis untuk server NixOS/Linux
-├── .env.example                     Template environment variabel
-├── .gitattributes                   Enforce LF line-endings untuk kompatibilitas container Linux
+├── docker-compose.yml               Konfigurasi base stack container (app, web, db)
+├── docker-compose.override.yml      Override otomatis dev lokal (bind-mount source, live Vite reload)
+├── docker-compose.prod.yml          Overlay produksi NixOS (lms-web & lms-db terhubung ke tunnel_net)
+├── docker-compose.db.yml            Stack standalone MariaDB 11 di NixOS
+├── docker-compose.remote-db.yml     Overlay dev lokal ke MariaDB NixOS via Cloudflare TCP Tunnel
+├── setup.ps1                        Script inisialisasi otomatis Windows dev (Docker)
+├── dev.ps1                          Script daily development (-RemoteDb, -ResetDb, -Seed)
+├── run-local.ps1                    Script lokal Windows tanpa Docker (PHP + SQLite)
+├── setup.sh                         Script inisialisasi otomatis server NixOS (Cloudflare Tunnel)
+├── deploy.sh                        Script redeploy & pindah branch satu perintah di NixOS
+├── .editorconfig & .gitattributes   Standar format lintas OS & enforce LF line-endings
+├── .env.example                     Template environment variabel (DB, APP_DEMO_MODE, Zoom API)
 └── README.md                        Dokumentasi proyek
 ```
 
-### 5.2 Struktur Layanan Docker
+### 5.2 Struktur Layanan Docker (Produksi NixOS + Cloudflare Tunnel)
 
 ```text
-                 +--------------------------+
- Internet  --->  | Reverse proxy (NixOS)    |  HTTPS :443
-                 +------------+-------------+
-                              |
-                 +------------v-------------+
-                 | nginx (web)    :8080     |
-                 +------------+-------------+
-                              | FastCGI :9000
-                 +------------v-------------+      +---------------------+
-                 | app (Laravel, PHP-FPM)   +----->| db (MariaDB) :3306  |
-                 +------------+-------------+      +----------+----------+
-                              |                               |
-                    volume: lms_storage               volume: lms_db_data
+                 +------------------------------+
+ Internet  --->  | Cloudflare Zero Trust Edge   |  HTTPS :443
+                 +--------------+---------------+
+                                | Encrypted Tunnel
+                 +--------------v---------------+
+                 | cloudflared (tunnel_net)     |
+                 +--------------+---------------+
+                                | HTTP :80 (internal Docker DNS)
+                 +--------------v---------------+
+                 | lms-web (Nginx)              |
+                 +--------------+---------------+
+                                | FastCGI :9000
+                 +--------------v---------------+      +----------------------+
+                 | lms-app (Laravel, PHP-FPM)   +----->| lms-db (MariaDB)     |
+                 +--------------+---------------+      +----------+-----------+
+                                |                                 |
+                      volume: lms_storage               volume: lms_db_data
 ```
 
-| Service | Image / Target | Peran |
-| :--- | :--- | :--- |
-| `web` | Nginx Alpine (custom build) | Web server & penyaji aset statis |
-| `app` | PHP 8.4-FPM Alpine (custom build) | Aplikasi Laravel & background jobs |
-| `db` | `mariadb:11` | Database relasional |
-| `vite` | Node 22 Alpine (dev only) | Live compilation & Hot Module Replacement (HMR) |
+| Service | Container (Prod) | Image / Target | Peran |
+| :--- | :--- | :--- | :--- |
+| `web` | `lms-web` | Nginx Alpine (custom build) | Web server, security headers & penyaji aset statis |
+| `app` | `lms-app` | PHP 8.4-FPM Alpine (custom build) | Aplikasi Laravel 13, Zoom API client & background jobs |
+| `db` | `lms-db` | `mariadb:11` | Database relasional (internal + opsional TCP tunnel) |
+| `vite` | *(dev only)* | Node 22 Alpine | Live compilation & Hot Module Replacement (HMR) |
 
 ### 5.3 Cara Menjalankan
 
@@ -259,32 +275,43 @@ Jika tidak menggunakan Docker, aplikasi dapat dijalankan langsung melalui `.\run
    .\run-local.ps1 -ResetDb
    ```
 
-#### C. Lingkungan Server (NixOS)
-1. **Opsi Modul Deklaratif (Direkomendasikan):**
-   Salin atau import `nixos/lms.nix` ke dalam `/etc/nixos/configuration.nix`:
-   ```nix
-   imports = [ /opt/lms/nixos/lms.nix ];
-   ```
-   Lalu jalankan `sudo nixos-rebuild switch`. Modul ini akan otomatis membuat direktori `/var/lib/lms/`, mengatur hak akses, menjalankan stack container saat boot, dan menjadwalkan backup MariaDB harian secara otomatis.
-
-2. **Inisialisasi Pertama Kali:**
+#### C. Lingkungan Server (NixOS + Cloudflare Zero Trust Tunnel)
+1. **Inisialisasi Pertama Kali (Tanpa perlu mengubah `configuration.nix`):**
    ```bash
-   chmod +x setup.sh
+   chmod +x setup.sh deploy.sh
    ./setup.sh
    ```
+   Script ini otomatis membuat jaringan `tunnel_net` (jika belum ada), menghasilkan `.env` dengan `APP_KEY` persisten & password MariaDB acak, mengaktifkan `COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml`, menjalankan migrasi + seeding demo, serta memverifikasi konektivitas `http://lms-web:80/up`.
 
-3. **Deploy Pembaruan Kode Selanjutnya:**
-   ```bash
-   git pull && docker compose up -d --build
+2. **Tambahkan Route di Cloudflare Zero Trust Dashboard:**
+   - **Subdomain:** `lms` · **Domain:** `aselaboratory.com` · **Service URL:** `http://lms-web:80`
+   - *(Opsional untuk akses HeidiSQL/DBeaver)* **Subdomain:** `lms-db` · **Service URL:** `tcp://lms-db:3306`
+
+3. **Integrasi Zoom API (Server-to-Server OAuth — Opsional):**
+   Tambahkan 3 kredensial aplikasi Server-to-Server OAuth Zoom (tanpa review Marketplace) ke `.env` di server (dan lokal):
+   ```env
+   ZOOM_ACCOUNT_ID=...
+   ZOOM_CLIENT_ID=...
+   ZOOM_CLIENT_SECRET=...
    ```
 
-### 5.4 Catatan konfigurasi penting
+4. **Deploy Pembaruan / Pindah Branch:**
+   ```bash
+   ./deploy.sh                  # pull branch aktif & redeploy
+   ./deploy.sh development      # pindah ke branch development & redeploy
+   ./deploy.sh main --seed      # pindah ke main, redeploy, dan jalankan seeder
+   ```
 
-- **Batas upload 50 MB:** set `client_max_body_size 50M;` pada Nginx serta `upload_max_filesize = 50M` dan `post_max_size = 50M` pada `php.ini`.
-- **Persistensi data:** gunakan *named volume* (`lms_db_data`, `lms_storage`) agar data tidak hilang saat container dibuat ulang. Lakukan *backup* rutin (mis. `mysqldump`).
-- **Izin berkas:** pastikan user container PHP-FPM (`www-data`) dapat menulis ke `storage/` dan `bootstrap/cache/`.
-- **Jaringan:** hanya container `web` yang di-*publish* port-nya; `db` hanya dapat diakses melalui jaringan internal Docker.
-- **Keamanan:** simpan kredensial di `.env` (jangan di-*commit*), set `APP_ENV=production` dan `APP_DEBUG=false` di server.
+5. **Opsional — Backup Harian Otomatis di NixOS:**
+   Import [`nixos/lms.nix`](nixos/lms.nix) ke `/etc/nixos/configuration.nix` lalu jalankan `sudo nixos-rebuild switch` untuk menjadwalkan `mariadb-dump` harian (disimpan 7 hari di `/var/lib/lms/backups`).
+
+### 5.4 Catatan Konfigurasi & Keamanan Penting
+
+- **Batas upload 50 MB & MIME allowlist:** `client_max_body_size 50M;` pada Nginx, `upload_max_filesize = 50M` pada `php.ini`, dan validasi ketat ekstensi berkas pada semua form upload.
+- **Security Headers & HTTPS Cookies:** Nginx mengirim `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, dan `Permissions-Policy`; produksi mengaktifkan `SESSION_SECURE_COOKIE=true`, `SESSION_HTTP_ONLY=true`, `URL::forceScheme('https')`, dan `trustProxies(at: '*')`.
+- **Rate Limiting:** `LoginController` membatasi 5 percobaan gagal/menit; endpoint mutasi (upload, submission, penilaian, forum, kalender, notifikasi, Zoom) dibatasi `throttle:60,1`.
+- **Demo Mode Toggle:** Set `APP_DEMO_MODE=false` di `.env` untuk menyembunyikan tombol login demo 1-klik dan daftar kredensial pada halaman login.
+- **Kualitas Kode (Lokal & CI):** Jalankan `docker compose exec -T app composer format` (Laravel Pint), `composer analyse` (Larastan/PHPStan Level 5), dan `php artisan test` sebelum push.
 
 ---
 
@@ -317,9 +344,10 @@ Jika tidak menggunakan Docker, aplikasi dapat dijalankan langsung melalui `.\run
 7. **`pengumpulan_tugas`**: `id_submission`, `tugas_id`, `mahasiswa_id`, `file_tugas`, `waktu_kumpul`, `nilai`
 8. **`notifikasi`**: `id_notifikasi`, `user_id`, `isi_pesan`, `waktu_dikirim`, `sudah_dibaca`, `status_kirim`
 9. **`kalender`**: `id_kalender`, `user_id`, `matakuliah_id`, `judul_event`, `deskripsi`, `tanggal_mulai`, `tanggal_selesai`, `jenis_kegiatan`
-10. **`integrasi_eksternal`**: `id_integrasi`, `matakuliah_id`, `judul_meeting`, `tanggal`, `waktu`, `durasi`, `provider`, `tautan_zoom`, `status`
-11. **`forum_diskusi` & `forum_post`**: `id_forum`, `matakuliah_id`, `topik`, `deskripsi`, `pengirim_id`, `isi_pesan`, `waktu_post`
+10. **`integrasi_eksternal`**: `id`, `matakuliah_id`, `created_by`, `kalender_id`, `minggu_ke`, `judul_meeting`, `deskripsi`, `waktu_mulai`, `durasi`, `provider`, `zoom_meeting_id`, `tautan_zoom`, `start_url`, `passcode`, `status`
+11. **`forum_diskusi` & `forum_post`**: `id`, `matakuliah_id`, `user_id`, `minggu_ke`, `topik`, `deskripsi`, `is_pinned`, `is_locked`, `pengirim_id`, `parent_id`, `isi_pesan`, `waktu_post`
 12. **`open_course_ware`**: `id_ocw`, `judul_materi`, `banner_img`, `pengantar`, `judul_bab`, `deskripsi_bab`, `tautan_file`
+13. **`user_course_accesses`**: `id`, `user_id`, `matakuliah_id`, `last_accessed_at` *(pelacakan mata kuliah terakhir diakses pada Dashboard)*
 
 Diagram relasi tersedia di folder `Design Document` (`Entity Relation Diagram_LMS.png` dan `Skema Relasi_LMS.png`).
 
@@ -333,11 +361,11 @@ Dokumen SKPL/DPPL menggambarkan sistem lengkap (Moodle/PHP, Ubuntu Server, SSO, 
 | :--- | :--- | :--- |
 | Autentikasi | SSO Telkom University (OAuth/SAML) | Login lokal Laravel dengan akun *dummy* |
 | Sinkronisasi akademik | API **iGracias** | Data *dummy* hasil *seeder* |
-| Integrasi meeting | Zoom / Google Meet / Teams via API | Penyimpanan tautan Zoom (simulasi) |
-| Notifikasi | Email/SMTP/REST | Notifikasi dalam aplikasi + log di database |
-| Platform | Moodle di Ubuntu Server 22.04 | Laravel 11 pada Docker di NixOS |
-| Ukuran berkas | Maks. 50 MB | Maks. 50 MB (sama) |
-| Bahasa antarmuka | Bahasa Indonesia | Bahasa Indonesia |
+| Integrasi meeting | Zoom / Google Meet / Teams via API | Integrasi nyata **Zoom REST API v2** (Server-to-Server OAuth pada akun privat) |
+| Notifikasi | Email/SMTP/REST | Notifikasi dalam aplikasi + log & retry Admin di database |
+| Platform | Moodle di Ubuntu Server 22.04 | Laravel 13 (PHP 8.4) pada Docker di NixOS + Cloudflare Tunnel |
+| Ukuran berkas | Maks. 50 MB | Maks. 50 MB dengan allowlist MIME |
+| Bahasa antarmuka | Bahasa Indonesia | Dwibahasa (**Bahasa Indonesia** & **English**) |
 
 ---
 
