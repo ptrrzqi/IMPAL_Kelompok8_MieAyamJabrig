@@ -306,9 +306,9 @@ return [
 
     'ocw' => [
         'page_title' => 'OpenCourseWare (OCW)',
-        'subtitle' => 'Katalog materi pembelajaran terbuka yang dapat diakses dan diunduh oleh siapa saja tanpa pendaftaran mata kuliah.',
-        'guest_notice' => 'Akses terbuka — tidak memerlukan login untuk melihat dan mengunduh materi.',
-        'search_placeholder' => 'Cari judul materi, pengantar, atau nama bab...',
+        'subtitle' => 'Katalog materi pembelajaran terbuka yang dapat diakses dan diunduh tanpa pendaftaran mata kuliah',
+        'guest_notice' => 'Akses terbuka — tidak memerlukan login untuk melihat dan mengunduh materi',
+        'search_placeholder' => 'Cari materi atau bab',
         'search_btn' => 'Cari',
         'reset_btn' => 'Reset',
         'upload_btn' => '+ Unggah Materi OCW',

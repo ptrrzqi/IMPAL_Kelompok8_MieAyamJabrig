@@ -306,9 +306,9 @@ return [
 
     'ocw' => [
         'page_title' => 'OpenCourseWare (OCW)',
-        'subtitle' => 'Open learning materials accessible to everyone without course enrollment.',
-        'guest_notice' => 'Open access — no sign-in required to browse and download materials.',
-        'search_placeholder' => 'Search material title, overview, or chapter...',
+        'subtitle' => 'Open learning materials accessible to everyone without course enrollment',
+        'guest_notice' => 'Open access — no sign-in required to browse and download materials',
+        'search_placeholder' => 'Search materials or chapters',
         'search_btn' => 'Search',
         'reset_btn' => 'Reset',
         'upload_btn' => '+ Upload OCW Material',

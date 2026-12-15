@@ -123,8 +123,9 @@
     </nav>
 
     <!-- Main Content Container -->
-    <main class="flex-grow-1 py-4">
-        <div class="container-fluid px-3 px-lg-4">
+    <main class="flex-grow-1 {{ View::hasSection('page_hero') ? '' : 'py-4' }}">
+        @yield('page_hero')
+        <div class="container-fluid px-3 px-lg-4 {{ View::hasSection('page_hero') ? 'pb-4' : '' }}">
             @if (session('success'))
                 <div class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
                     {{ session('success') }}
