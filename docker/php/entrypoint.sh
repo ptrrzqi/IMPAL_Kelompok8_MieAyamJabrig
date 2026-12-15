@@ -21,8 +21,8 @@ if [ "$1" = "php-fpm" ]; then
     composer install --no-interaction --prefer-dist
   fi
 
-  # 3. App key
-  if [ -f .env ] && ! grep -Eq '^APP_KEY=.+' .env; then
+  # 3. App key (skip if already provided via container environment)
+  if [ -z "${APP_KEY:-}" ] && [ -f .env ] && ! grep -Eq '^APP_KEY=.+' .env; then
     log "generating APP_KEY"
     php artisan key:generate --force --no-interaction
   fi
