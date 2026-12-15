@@ -77,7 +77,7 @@ class KalenderController extends Controller
                     'warna' => $ev->warna,
                     'matakuliah_id' => $ev->matakuliah_id,
                     'kode_mk' => $ev->mataKuliah?->kode_mk,
-                    'nama_mk' => $ev->mataKuliah?->nama_mk ?? 'Event Global',
+                    'nama_mk' => $ev->mataKuliah->nama_mk ?? 'Event Global',
                     'mulai' => $ev->tanggal_mulai,
                     'selesai' => $ev->tanggal_selesai,
                     'url' => $ev->mataKuliah ? route('matakuliah.show', $ev->mataKuliah) : null,

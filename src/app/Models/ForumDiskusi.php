@@ -33,21 +33,25 @@ class ForumDiskusi extends Model
         ];
     }
 
+    /** @return BelongsTo<MataKuliah, $this> */
     public function mataKuliah(): BelongsTo
     {
         return $this->belongsTo(MataKuliah::class, 'matakuliah_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function pembuat(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    /** @return HasMany<ForumPost, $this> */
     public function posts(): HasMany
     {
         return $this->hasMany(ForumPost::class, 'forum_id');
     }
 
+    /** @return HasOne<ForumPost, $this> */
     public function latestPost(): HasOne
     {
         return $this->hasOne(ForumPost::class, 'forum_id')->latestOfMany('waktu_post');

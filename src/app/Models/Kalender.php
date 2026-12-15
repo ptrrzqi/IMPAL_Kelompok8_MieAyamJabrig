@@ -4,9 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * Entity: Kalender / Event (DPPL #3 FR-03).
+ *
+ * @property Carbon $tanggal_mulai
+ * @property Carbon $tanggal_selesai
  */
 class Kalender extends Model
 {
@@ -37,11 +41,13 @@ class Kalender extends Model
         ];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function pembuat(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    /** @return BelongsTo<MataKuliah, $this> */
     public function mataKuliah(): BelongsTo
     {
         return $this->belongsTo(MataKuliah::class, 'matakuliah_id');
