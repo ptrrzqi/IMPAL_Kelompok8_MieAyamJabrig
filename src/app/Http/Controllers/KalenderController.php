@@ -26,14 +26,14 @@ class KalenderController extends Controller
 
         $bulan = $this->parseMonth((string) $request->query('bulan', ''));
         $monthStart = $bulan->copy()->startOfMonth();
-        $monthEnd   = $bulan->copy()->endOfMonth();
+        $monthEnd = $bulan->copy()->endOfMonth();
 
         $jenis = (string) $request->query('jenis', 'semua');
-        $mkId  = $request->query('mk');
-        $mkId  = is_numeric($mkId) ? (int) $mkId : null;
+        $mkId = $request->query('mk');
+        $mkId = is_numeric($mkId) ? (int) $mkId : null;
 
         $accessibleCourses = $this->accessibleCourses($user);
-        $accessibleIds     = $accessibleCourses->pluck('id');
+        $accessibleIds = $accessibleCourses->pluck('id');
 
         // Jika filter MK tidak termasuk akses pengguna, abaikan
         if ($mkId !== null && ! $accessibleIds->contains($mkId)) {
@@ -67,21 +67,21 @@ class KalenderController extends Controller
 
             foreach ($eventQuery->get() as $ev) {
                 $items->push([
-                    'uid'          => "kalender-{$ev->id}",
-                    'id'           => $ev->id,
-                    'source'       => 'kalender',
-                    'judul'        => $ev->judul_event,
-                    'deskripsi'    => $ev->deskripsi,
-                    'jenis'        => $ev->jenis_kegiatan,
-                    'jenis_label'  => $ev->jenis_label,
-                    'warna'        => $ev->warna,
+                    'uid' => "kalender-{$ev->id}",
+                    'id' => $ev->id,
+                    'source' => 'kalender',
+                    'judul' => $ev->judul_event,
+                    'deskripsi' => $ev->deskripsi,
+                    'jenis' => $ev->jenis_kegiatan,
+                    'jenis_label' => $ev->jenis_label,
+                    'warna' => $ev->warna,
                     'matakuliah_id' => $ev->matakuliah_id,
-                    'kode_mk'      => $ev->mataKuliah?->kode_mk,
-                    'nama_mk'      => $ev->mataKuliah?->nama_mk ?? 'Event Global',
-                    'mulai'        => $ev->tanggal_mulai,
-                    'selesai'      => $ev->tanggal_selesai,
-                    'url'          => $ev->mataKuliah ? route('matakuliah.show', $ev->mataKuliah) : null,
-                    'can_manage'   => $ev->canBeManagedBy($user),
+                    'kode_mk' => $ev->mataKuliah?->kode_mk,
+                    'nama_mk' => $ev->mataKuliah?->nama_mk ?? 'Event Global',
+                    'mulai' => $ev->tanggal_mulai,
+                    'selesai' => $ev->tanggal_selesai,
+                    'url' => $ev->mataKuliah ? route('matakuliah.show', $ev->mataKuliah) : null,
+                    'can_manage' => $ev->canBeManagedBy($user),
                 ]);
             }
         }
@@ -95,21 +95,21 @@ class KalenderController extends Controller
 
             foreach ($tugasQuery->get() as $t) {
                 $items->push([
-                    'uid'          => "tugas-{$t->id}",
-                    'id'           => $t->id,
-                    'source'       => 'tugas',
-                    'judul'        => $t->judul_tugas,
-                    'deskripsi'    => $t->deskripsi,
-                    'jenis'        => 'tugas',
-                    'jenis_label'  => 'Tenggat Tugas',
-                    'warna'        => '#ed1e28',
+                    'uid' => "tugas-{$t->id}",
+                    'id' => $t->id,
+                    'source' => 'tugas',
+                    'judul' => $t->judul_tugas,
+                    'deskripsi' => $t->deskripsi,
+                    'jenis' => 'tugas',
+                    'jenis_label' => 'Tenggat Tugas',
+                    'warna' => '#ed1e28',
                     'matakuliah_id' => $t->matakuliah_id,
-                    'kode_mk'      => $t->mataKuliah->kode_mk,
-                    'nama_mk'      => $t->mataKuliah->nama_mk,
-                    'mulai'        => $t->deadline,
-                    'selesai'      => $t->deadline,
-                    'url'          => route('tugas.show', $t),
-                    'can_manage'   => false,
+                    'kode_mk' => $t->mataKuliah->kode_mk,
+                    'nama_mk' => $t->mataKuliah->nama_mk,
+                    'mulai' => $t->deadline,
+                    'selesai' => $t->deadline,
+                    'url' => route('tugas.show', $t),
+                    'can_manage' => false,
                 ]);
             }
         }
@@ -118,27 +118,27 @@ class KalenderController extends Controller
         $eventsByDate = [];
         foreach ($items->sortBy('mulai') as $item) {
             $item['payload'] = json_encode([
-                'id'            => $item['id'],
-                'source'        => $item['source'],
-                'judul'         => $item['judul'],
-                'deskripsi'     => $item['deskripsi'] ?? '',
-                'jenis'         => $item['jenis'],
-                'jenis_label'   => $item['jenis_label'],
-                'warna'         => $item['warna'],
+                'id' => $item['id'],
+                'source' => $item['source'],
+                'judul' => $item['judul'],
+                'deskripsi' => $item['deskripsi'] ?? '',
+                'jenis' => $item['jenis'],
+                'jenis_label' => $item['jenis_label'],
+                'warna' => $item['warna'],
                 'matakuliah_id' => $item['matakuliah_id'],
-                'kode_mk'       => $item['kode_mk'],
-                'nama_mk'       => $item['nama_mk'],
-                'mulai_label'   => $item['mulai']->format('d M Y, H:i'),
+                'kode_mk' => $item['kode_mk'],
+                'nama_mk' => $item['nama_mk'],
+                'mulai_label' => $item['mulai']->format('d M Y, H:i'),
                 'selesai_label' => $item['selesai']->format('d M Y, H:i'),
-                'mulai_input'   => $item['mulai']->format('Y-m-d\TH:i'),
+                'mulai_input' => $item['mulai']->format('Y-m-d\TH:i'),
                 'selesai_input' => $item['selesai']->format('Y-m-d\TH:i'),
-                'url'           => $item['url'],
-                'can_manage'    => $item['can_manage'],
-                'update_url'    => $item['source'] === 'kalender' ? route('kalender.update', $item['id']) : null,
-                'delete_url'    => $item['source'] === 'kalender' ? route('kalender.destroy', $item['id']) : null,
+                'url' => $item['url'],
+                'can_manage' => $item['can_manage'],
+                'update_url' => $item['source'] === 'kalender' ? route('kalender.update', $item['id']) : null,
+                'delete_url' => $item['source'] === 'kalender' ? route('kalender.destroy', $item['id']) : null,
             ]);
             $from = $item['mulai']->copy()->startOfDay()->max($monthStart);
-            $to   = $item['selesai']->copy()->startOfDay()->min($monthEnd);
+            $to = $item['selesai']->copy()->startOfDay()->min($monthEnd);
             for ($d = $from->copy(); $d->lte($to); $d->addDay()) {
                 $eventsByDate[$d->toDateString()][] = $item;
             }
@@ -153,8 +153,8 @@ class KalenderController extends Controller
 
         // Grid 6x7 mulai hari Senin
         $gridStart = $monthStart->copy()->startOfWeek(Carbon::MONDAY);
-        $gridEnd   = $monthEnd->copy()->endOfWeek(Carbon::SUNDAY);
-        $weeks     = [];
+        $gridEnd = $monthEnd->copy()->endOfWeek(Carbon::SUNDAY);
+        $weeks = [];
         for ($cursor = $gridStart->copy(); $cursor->lte($gridEnd); $cursor->addWeek()) {
             $week = [];
             for ($i = 0; $i < 7; $i++) {
@@ -167,20 +167,20 @@ class KalenderController extends Controller
         $manageableCourses = $canCreate ? $accessibleCourses : collect();
 
         return view('kalender.index', [
-            'user'              => $user,
-            'bulan'             => $bulan,
-            'prevBulan'         => $bulan->copy()->subMonth()->format('Y-m'),
-            'nextBulan'         => $bulan->copy()->addMonth()->format('Y-m'),
-            'weeks'             => $weeks,
-            'eventsByDate'      => $eventsByDate,
-            'totalEvents'       => $items->count(),
-            'selectedDate'      => $selectedDate,
-            'dailyEvents'       => $dailyEvents,
-            'jenis'             => $jenis,
-            'mkId'              => $mkId,
+            'user' => $user,
+            'bulan' => $bulan,
+            'prevBulan' => $bulan->copy()->subMonth()->format('Y-m'),
+            'nextBulan' => $bulan->copy()->addMonth()->format('Y-m'),
+            'weeks' => $weeks,
+            'eventsByDate' => $eventsByDate,
+            'totalEvents' => $items->count(),
+            'selectedDate' => $selectedDate,
+            'dailyEvents' => $dailyEvents,
+            'jenis' => $jenis,
+            'mkId' => $mkId,
             'accessibleCourses' => $accessibleCourses,
             'manageableCourses' => $manageableCourses,
-            'canCreate'         => $canCreate,
+            'canCreate' => $canCreate,
         ]);
     }
 
@@ -198,7 +198,7 @@ class KalenderController extends Controller
 
         return redirect()
             ->route('kalender.index', [
-                'bulan'   => $event->tanggal_mulai->format('Y-m'),
+                'bulan' => $event->tanggal_mulai->format('Y-m'),
                 'tanggal' => $event->tanggal_mulai->toDateString(),
             ])
             ->with('success', 'Event kalender berhasil ditambahkan.');
@@ -216,7 +216,7 @@ class KalenderController extends Controller
 
         return redirect()
             ->route('kalender.index', [
-                'bulan'   => $kalender->tanggal_mulai->format('Y-m'),
+                'bulan' => $kalender->tanggal_mulai->format('Y-m'),
                 'tanggal' => $kalender->tanggal_mulai->toDateString(),
             ])
             ->with('success', 'Event kalender berhasil diperbarui.');
@@ -239,14 +239,14 @@ class KalenderController extends Controller
     private function validatedData(Request $request, User $user): array
     {
         $data = $request->validate([
-            'judul_event'     => ['required', 'string', 'max:255'],
-            'jenis_kegiatan'  => ['required', Rule::in(array_keys(Kalender::JENIS))],
-            'matakuliah_id'   => ['nullable', 'integer', 'exists:mata_kuliah,id'],
-            'tanggal_mulai'   => ['required', 'date'],
+            'judul_event' => ['required', 'string', 'max:255'],
+            'jenis_kegiatan' => ['required', Rule::in(array_keys(Kalender::JENIS))],
+            'matakuliah_id' => ['nullable', 'integer', 'exists:mata_kuliah,id'],
+            'tanggal_mulai' => ['required', 'date'],
             'tanggal_selesai' => ['required', 'date', 'after_or_equal:tanggal_mulai'],
-            'deskripsi'       => ['nullable', 'string', 'max:5000'],
+            'deskripsi' => ['nullable', 'string', 'max:5000'],
         ], [
-            'judul_event.required'           => 'Judul event wajib diisi.',
+            'judul_event.required' => 'Judul event wajib diisi.',
             'tanggal_selesai.after_or_equal' => 'Waktu selesai tidak boleh sebelum waktu mulai.',
         ]);
 
@@ -254,7 +254,7 @@ class KalenderController extends Controller
 
         if ($isGlobal) {
             abort_unless($user->isAdmin(), 403, 'Hanya administrator yang dapat mengelola event global.');
-            $data['matakuliah_id']  = null;
+            $data['matakuliah_id'] = null;
             $data['jenis_kegiatan'] = 'event_global';
         } else {
             $mk = MataKuliah::findOrFail($data['matakuliah_id']);

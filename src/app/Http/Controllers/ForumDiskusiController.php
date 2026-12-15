@@ -27,7 +27,7 @@ class ForumDiskusiController extends Controller
 
         $mataKuliah->load('dosen');
 
-        $q      = trim((string) $request->query('q', ''));
+        $q = trim((string) $request->query('q', ''));
         $minggu = (string) $request->query('minggu', 'semua');
 
         $query = $mataKuliah->forumDiskusi()
@@ -62,7 +62,7 @@ class ForumDiskusiController extends Controller
             ->sort()
             ->values();
 
-        $canManage  = $mataKuliah->canBeManagedBy($user);
+        $canManage = $mataKuliah->canBeManagedBy($user);
         $totalTopik = $mataKuliah->forumDiskusi()->count();
 
         return view('forum.index', compact(
@@ -87,28 +87,28 @@ class ForumDiskusiController extends Controller
 
         $data = $request->validate([
             'minggu_ke' => ['required', 'integer', 'min:1', 'max:16'],
-            'topik'     => ['required', 'string', 'max:255'],
+            'topik' => ['required', 'string', 'max:255'],
             'deskripsi' => ['required', 'string', 'max:5000'],
             'is_pinned' => ['nullable', 'boolean'],
         ], [
             'minggu_ke.required' => 'Minggu perkuliahan wajib dipilih sesuai materi.',
-            'minggu_ke.min'      => 'Minggu minimal 1.',
-            'minggu_ke.max'      => 'Minggu maksimal 16.',
-            'topik.required'     => 'Judul topik diskusi tidak boleh kosong.',
+            'minggu_ke.min' => 'Minggu minimal 1.',
+            'minggu_ke.max' => 'Minggu maksimal 16.',
+            'topik.required' => 'Judul topik diskusi tidak boleh kosong.',
             'deskripsi.required' => 'Instruksi atau deskripsi diskusi tidak boleh kosong.',
         ]);
 
         $forum = $mataKuliah->forumDiskusi()->create([
-            'user_id'   => $user->id,
+            'user_id' => $user->id,
             'minggu_ke' => (int) $data['minggu_ke'],
-            'topik'     => $data['topik'],
+            'topik' => $data['topik'],
             'deskripsi' => $data['deskripsi'],
             'is_pinned' => $request->boolean('is_pinned'),
         ]);
 
         return redirect()
             ->route('forum.show', [$mataKuliah, $forum])
-            ->with('success', 'Forum diskusi minggu ke-' . $forum->minggu_ke . ' berhasil dibuat.');
+            ->with('success', 'Forum diskusi minggu ke-'.$forum->minggu_ke.' berhasil dibuat.');
     }
 
     /**
@@ -131,7 +131,7 @@ class ForumDiskusiController extends Controller
             ? $mataKuliah->materi()->where('minggu_ke', $forumDiskusi->minggu_ke)->orderBy('id')->get()
             : collect();
 
-        $canManage  = $mataKuliah->canBeManagedBy($user);
+        $canManage = $mataKuliah->canBeManagedBy($user);
         $totalTopik = $mataKuliah->forumDiskusi()->count();
 
         return view('forum.show', compact('mataKuliah', 'forumDiskusi', 'materiMinggu', 'canManage', 'totalTopik'));

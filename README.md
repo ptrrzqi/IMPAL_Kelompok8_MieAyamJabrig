@@ -29,7 +29,7 @@ Mata kuliah Implementasi Perangkat Lunak - Telkom University, Semester 5.
 | FR-07 | Forum Diskusi | ✅ Selesai | Forum diskusi di dalam mata kuliah (P010–P013): dosen membuat forum per minggu materi, mahasiswa mengisi tanggapan sesuai materi minggu tersebut, dosen dapat menjawab secara opsional, moderasi pin/kunci/hapus, kontrol akses peserta mata kuliah |
 | FR-08 | OCW | ⏳ Berikutnya | |
 
-Seluruh fitur **Must Have** (FR-01, FR-04, FR-05) serta **FR-03 Kalender** sudah berjalan dengan database dan terverifikasi lewat 32 automated test (`php artisan test`).
+Seluruh fitur **Must Have** (FR-01, FR-04, FR-05) serta **FR-03 Kalender** dan **FR-07 Forum Diskusi** sudah berjalan dengan database dan terverifikasi lewat 44 automated test (`php artisan test`).
 
 ### Akun demo (password: `password123`)
 

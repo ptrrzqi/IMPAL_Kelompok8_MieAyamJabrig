@@ -40,19 +40,19 @@ class ForumPostController extends Controller
             ],
         ], [
             'isi_pesan.required' => 'Isi pesan tidak boleh kosong.',
-            'parent_id.exists'   => 'Pesan yang dibalas tidak ditemukan pada topik ini.',
+            'parent_id.exists' => 'Pesan yang dibalas tidak ditemukan pada topik ini.',
         ]);
 
         $post = $forumDiskusi->posts()->create([
             'pengirim_id' => $user->id,
-            'parent_id'   => $data['parent_id'] ?? null,
-            'isi_pesan'   => $data['isi_pesan'],
-            'waktu_post'  => now(),
+            'parent_id' => $data['parent_id'] ?? null,
+            'isi_pesan' => $data['isi_pesan'],
+            'waktu_post' => now(),
         ]);
 
         $forumDiskusi->touch();
 
-        return redirect(route('forum.show', [$mataKuliah, $forumDiskusi]) . '#post-' . $post->id)
+        return redirect(route('forum.show', [$mataKuliah, $forumDiskusi]).'#post-'.$post->id)
             ->with('success', 'Pesan berhasil dikirim ke forum diskusi.');
     }
 

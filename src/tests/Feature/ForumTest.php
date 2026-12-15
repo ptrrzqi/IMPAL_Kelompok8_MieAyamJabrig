@@ -7,6 +7,8 @@ use App\Models\ForumPost;
 use App\Models\MataKuliah;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -20,12 +22,19 @@ class ForumTest extends TestCase
     use RefreshDatabase;
 
     private User $mhs1;
+
     private User $mhs2;
+
     private User $mhsBaru;
+
     private User $dosen1;
+
     private User $dosen2;
+
     private User $admin;
+
     private MataKuliah $impal;
+
     private MataKuliah $basisData;
 
     protected function setUp(): void
@@ -33,18 +42,18 @@ class ForumTest extends TestCase
         parent::setUp();
         $this->withoutVite();
         $this->withoutMiddleware([
-            \Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class,
-            \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+            PreventRequestForgery::class,
+            ValidateCsrfToken::class,
         ]);
         $this->seed(DatabaseSeeder::class);
 
-        $this->mhs1      = User::where('username', '103012400346')->first();
-        $this->mhs2      = User::where('username', '103012400417')->first();
-        $this->mhsBaru   = User::where('username', '103012400022')->first();
-        $this->dosen1    = User::where('username', '19850101201012')->first();
-        $this->dosen2    = User::where('username', '19900215201503')->first();
-        $this->admin     = User::where('username', 'admin.lms')->first();
-        $this->impal     = MataKuliah::where('kode_mk', 'CSG3H3')->first();
+        $this->mhs1 = User::where('username', '103012400346')->first();
+        $this->mhs2 = User::where('username', '103012400417')->first();
+        $this->mhsBaru = User::where('username', '103012400022')->first();
+        $this->dosen1 = User::where('username', '19850101201012')->first();
+        $this->dosen2 = User::where('username', '19900215201503')->first();
+        $this->admin = User::where('username', 'admin.lms')->first();
+        $this->impal = MataKuliah::where('kode_mk', 'CSG3H3')->first();
         $this->basisData = MataKuliah::where('kode_mk', 'CSG3J3')->first();
     }
 
@@ -85,7 +94,7 @@ class ForumTest extends TestCase
         $this->actingAs($this->mhs1)
             ->post(route('forum.store', $this->impal), [
                 'minggu_ke' => 3,
-                'topik'     => 'Topik Buatan Mahasiswa',
+                'topik' => 'Topik Buatan Mahasiswa',
                 'deskripsi' => 'Seharusnya ditolak.',
             ])
             ->assertForbidden();
@@ -93,7 +102,7 @@ class ForumTest extends TestCase
         $this->actingAs($this->dosen2)
             ->post(route('forum.store', $this->impal), [
                 'minggu_ke' => 3,
-                'topik'     => 'Topik Dosen Lain',
+                'topik' => 'Topik Dosen Lain',
                 'deskripsi' => 'Seharusnya ditolak.',
             ])
             ->assertForbidden();
@@ -151,7 +160,7 @@ class ForumTest extends TestCase
         // Dosen pengampu membuat forum untuk minggu ke-3
         $response = $this->actingAs($this->dosen1)->post(route('forum.store', $this->impal), [
             'minggu_ke' => 3,
-            'topik'     => 'Diskusi Minggu 3: Implementasi Modul Login',
+            'topik' => 'Diskusi Minggu 3: Implementasi Modul Login',
             'deskripsi' => 'Jelaskan mekanisme rate limiting pada LoginController sesuai Materi 3.',
         ]);
 
@@ -196,7 +205,7 @@ class ForumTest extends TestCase
         $this->actingAs($this->dosen1)
             ->post(route('forum.store', $this->impal), [
                 'minggu_ke' => '',
-                'topik'     => '   ',
+                'topik' => '   ',
                 'deskripsi' => '',
             ])
             ->assertSessionHasErrors(['minggu_ke', 'topik', 'deskripsi']);

@@ -13,15 +13,15 @@ class Kalender extends Model
     protected $table = 'kalender';
 
     public const JENIS = [
-        'ujian'        => 'Ujian / Kuis',
+        'ujian' => 'Ujian / Kuis',
         'event_global' => 'Event Global',
-        'lainnya'      => 'Lainnya',
+        'lainnya' => 'Lainnya',
     ];
 
     public const WARNA = [
-        'ujian'        => '#d97706',
+        'ujian' => '#d97706',
         'event_global' => '#0f766e',
-        'lainnya'      => '#475569',
+        'lainnya' => '#475569',
     ];
 
     protected $fillable = [
@@ -32,7 +32,7 @@ class Kalender extends Model
     protected function casts(): array
     {
         return [
-            'tanggal_mulai'   => 'datetime',
+            'tanggal_mulai' => 'datetime',
             'tanggal_selesai' => 'datetime',
         ];
     }
