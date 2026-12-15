@@ -3,8 +3,11 @@
 namespace App\Providers;
 
 use App\Models\Notifikasi;
+use App\Models\OpenCourseWare;
+use App\Policies\OcwPolicy;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
@@ -26,6 +29,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Paginator::useBootstrapFive();
+        Gate::policy(OpenCourseWare::class, OcwPolicy::class);
 
         if (str_starts_with((string) config('app.url'), 'https://')) {
             URL::forceScheme('https');

@@ -20,7 +20,7 @@
     <nav class="navbar navbar-expand-lg bg-white border-bottom shadow-sm sticky-top py-2.5">
         <div class="container-fluid px-3 px-lg-4">
             <!-- Brand Badge -->
-            <a class="navbar-brand d-flex align-items-center text-decoration-none" href="{{ route('dashboard') }}">
+            <a class="navbar-brand d-flex align-items-center text-decoration-none" href="{{ Auth::check() ? route('dashboard') : route('ocw.index') }}">
                 <span style="font-size: 1.5rem; font-weight: 800; color: #ed1e28; letter-spacing: -0.5px; line-height: 1;">LMS</span>
                 <span class="mx-2" style="width: 1.5px; height: 20px; background-color: #cbd5e1; display: inline-block;"></span>
                 <div class="d-flex flex-column text-muted lh-1" style="font-size: 0.55rem; font-weight: 700; letter-spacing: 0.8px;">
@@ -41,6 +41,9 @@
                     <a class="nav-link fw-semibold text-nowrap {{ request()->routeIs('kalender.*') ? 'text-danger' : 'text-secondary' }}" href="{{ route('kalender.index') }}">{{ __('lms.nav.calendar') }}</a>
                 </li>
                 <li class="nav-item">
+                    <a class="nav-link fw-semibold text-nowrap {{ request()->routeIs('ocw.*') ? 'text-danger' : 'text-secondary' }}" href="{{ route('ocw.index') }}">{{ __('lms.nav.ocw') }}</a>
+                </li>
+                <li class="nav-item">
                     <a class="nav-link fw-semibold text-nowrap {{ request()->routeIs('notifikasi.*') ? 'text-danger' : 'text-secondary' }}" href="{{ route('notifikasi.index') }}">{{ __('lms.nav.notifications') }}</a>
                 </li>
                 @if(Auth::user()->isAdmin())
@@ -48,6 +51,12 @@
                     <a class="nav-link fw-semibold text-nowrap {{ request()->routeIs('admin.notifikasi.*') ? 'text-danger' : 'text-secondary' }}" href="{{ route('admin.notifikasi.log') }}">{{ __('lms.nav.notification_logs') }}</a>
                 </li>
                 @endif
+            </ul>
+            @else
+            <ul class="navbar-nav flex-row gap-3 ms-3 ms-lg-4">
+                <li class="nav-item">
+                    <a class="nav-link fw-semibold text-nowrap {{ request()->routeIs('ocw.*') ? 'text-danger' : 'text-secondary' }}" href="{{ route('ocw.index') }}">{{ __('lms.nav.ocw') }}</a>
+                </li>
             </ul>
             @endauth
             <div class="d-flex align-items-center gap-2 gap-md-3 ms-auto flex-shrink-0">
@@ -100,6 +109,14 @@
                             <span>{{ __('lms.nav.logout') }}</span>
                         </button>
                     </form>
+                @else
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Language">
+                        <a href="{{ route('locale.switch', 'id') }}" class="btn {{ app()->getLocale() === 'id' ? 'btn-danger' : 'btn-outline-secondary' }} fw-semibold">ID</a>
+                        <a href="{{ route('locale.switch', 'en') }}" class="btn {{ app()->getLocale() === 'en' ? 'btn-danger' : 'btn-outline-secondary' }} fw-semibold">EN</a>
+                    </div>
+                    <a href="{{ route('login') }}" class="btn btn-sm btn-danger rounded-pill px-3 py-1.5 fw-semibold">
+                        {{ __('lms.nav.login') }}
+                    </a>
                 @endauth
             </div>
         </div>
