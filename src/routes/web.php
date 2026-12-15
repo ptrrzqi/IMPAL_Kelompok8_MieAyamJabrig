@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ForumDiskusiController;
+use App\Http\Controllers\ForumPostController;
 use App\Http\Controllers\KalenderController;
 use App\Http\Controllers\MataKuliahController;
 use App\Http\Controllers\MateriController;
@@ -50,11 +52,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/tugas/{tugas}', [TugasController::class, 'show'])->name('tugas.show');
     Route::get('/tugas/{tugas}/lampiran', [TugasController::class, 'lampiran'])->name('tugas.lampiran');
     Route::get('/pengumpulan/{pengumpulan}/download', [PengumpulanTugasController::class, 'download'])->name('pengumpulan.download');
-
     // FR-03 Kalender (K001 - K005)
     Route::get('/kalender', [KalenderController::class, 'index'])->name('kalender.index');
 
-    // Rate-limited mutating endpoints (upload, submission, grading, delete, calendar mutations)
+    // FR-07 Forum Diskusi di dalam Mata Kuliah (P010 - P013)
+    Route::get('/matakuliah/{mataKuliah}/forum', [ForumDiskusiController::class, 'index'])->name('forum.index');
+    Route::get('/matakuliah/{mataKuliah}/forum/{forumDiskusi}', [ForumDiskusiController::class, 'show'])->name('forum.show');
+
+    // Rate-limited mutating endpoints (upload, submission, grading, delete, calendar & forum mutations)
     Route::middleware('throttle:60,1')->group(function () {
         Route::post('/matakuliah/{mataKuliah}/materi', [MateriController::class, 'store'])->name('materi.store');
         Route::post('/matakuliah/{mataKuliah}/tugas', [TugasController::class, 'store'])->name('tugas.store');
@@ -65,5 +70,11 @@ Route::middleware('auth')->group(function () {
         Route::post('/kalender', [KalenderController::class, 'store'])->name('kalender.store');
         Route::patch('/kalender/{kalender}', [KalenderController::class, 'update'])->name('kalender.update');
         Route::delete('/kalender/{kalender}', [KalenderController::class, 'destroy'])->name('kalender.destroy');
+        Route::post('/matakuliah/{mataKuliah}/forum', [ForumDiskusiController::class, 'store'])->name('forum.store');
+        Route::patch('/matakuliah/{mataKuliah}/forum/{forumDiskusi}/pin', [ForumDiskusiController::class, 'togglePin'])->name('forum.pin');
+        Route::patch('/matakuliah/{mataKuliah}/forum/{forumDiskusi}/lock', [ForumDiskusiController::class, 'toggleLock'])->name('forum.lock');
+        Route::delete('/matakuliah/{mataKuliah}/forum/{forumDiskusi}', [ForumDiskusiController::class, 'destroy'])->name('forum.destroy');
+        Route::post('/matakuliah/{mataKuliah}/forum/{forumDiskusi}/post', [ForumPostController::class, 'store'])->name('forum.post.store');
+        Route::delete('/matakuliah/{mataKuliah}/forum/{forumDiskusi}/post/{forumPost}', [ForumPostController::class, 'destroy'])->name('forum.post.destroy');
     });
 });

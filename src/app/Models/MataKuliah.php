@@ -51,6 +51,12 @@ class MataKuliah extends Model
         return $this->hasMany(Tugas::class, 'matakuliah_id');
     }
 
+    /** @return HasMany<ForumDiskusi, $this> */
+    public function forumDiskusi(): HasMany
+    {
+        return $this->hasMany(ForumDiskusi::class, 'matakuliah_id');
+    }
+
     /** Apakah user boleh membuka mata kuliah ini (EnrollmentStatus controller). */
     public function canBeAccessedBy(User $user): bool
     {
@@ -177,7 +183,7 @@ class MataKuliah extends Model
                 ->orderBy('mata_kuliah.nama_mk'),
         };
 
-        return $query->withCount(['materi', 'tugas', 'mahasiswa']);
+        return $query->withCount(['materi', 'tugas', 'mahasiswa', 'forumDiskusi']);
     }
 
     /** Total courses accessible to the user (ignoring search/status filters). */

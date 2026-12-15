@@ -35,7 +35,7 @@
                     <a class="nav-link fw-semibold {{ request()->routeIs('dashboard') ? 'text-danger' : 'text-secondary' }}" href="{{ route('dashboard') }}">{{ __('lms.nav.dashboard') }}</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link fw-semibold {{ request()->routeIs('matakuliah.*', 'tugas.*') ? 'text-danger' : 'text-secondary' }}" href="{{ route('matakuliah.index') }}">{{ __('lms.nav.courses') }}</a>
+                    <a class="nav-link fw-semibold {{ request()->routeIs('matakuliah.*', 'tugas.*', 'forum.*') ? 'text-danger' : 'text-secondary' }}" href="{{ route('matakuliah.index') }}">{{ __('lms.nav.courses') }}</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link fw-semibold {{ request()->routeIs('kalender.*') ? 'text-danger' : 'text-secondary' }}" href="{{ route('kalender.index') }}">{{ __('lms.nav.calendar') }}</a>
