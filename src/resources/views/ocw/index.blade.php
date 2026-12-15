@@ -53,10 +53,15 @@
         <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
             @foreach($materials as $item)
                 <div class="col">
-                    <article class="ocw-card {{ $item->banner_img ? 'ocw-card--has-banner' : '' }}">
+                    <article class="ocw-card">
                         @if($item->banner_img)
                             <a href="{{ route('ocw.show', $item) }}" class="ocw-card-banner">
                                 <img src="{{ route('ocw.banner', $item) }}" alt="{{ $item->localized_judul }}">
+                            </a>
+                        @else
+                            <a href="{{ route('ocw.show', $item) }}" class="ocw-card-cover">
+                                <span class="ocw-card-cover-label">OpenCourseWare</span>
+                                <span class="ocw-card-cover-title">{{ $item->localized_judul }}</span>
                             </a>
                         @endif
 
