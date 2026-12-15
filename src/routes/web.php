@@ -5,13 +5,14 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ForumDiskusiController;
 use App\Http\Controllers\ForumPostController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\KalenderController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MataKuliahController;
 use App\Http\Controllers\MateriController;
 use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\PengumpulanTugasController;
 use App\Http\Controllers\TugasController;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -21,20 +22,10 @@ use Illuminate\Support\Facades\Route;
 */
 
 // Root redirect
-Route::get('/', function () {
-    return Auth::check() ? redirect()->route('dashboard') : redirect()->route('login');
-});
+Route::get('/', HomeController::class);
 
 // Locale Switcher (accessible from Login page)
-Route::get('/locale/{locale}', function (string $locale) {
-    if (! in_array($locale, ['id', 'en'], true)) {
-        abort(400);
-    }
-
-    session(['locale' => $locale]);
-
-    return back()->withCookie(cookie('lms_locale', $locale, 60 * 24 * 365));
-})->name('locale.switch');
+Route::get('/locale/{locale}', [LocaleController::class, 'switch'])->name('locale.switch');
 
 // Guest Authentication Routes (FR-01 / L001)
 Route::middleware('guest')->group(function () {
@@ -54,6 +45,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/tugas/{tugas}', [TugasController::class, 'show'])->name('tugas.show');
     Route::get('/tugas/{tugas}/lampiran', [TugasController::class, 'lampiran'])->name('tugas.lampiran');
     Route::get('/pengumpulan/{pengumpulan}/download', [PengumpulanTugasController::class, 'download'])->name('pengumpulan.download');
+
     // FR-03 Kalender (K001 - K005)
     Route::get('/kalender', [KalenderController::class, 'index'])->name('kalender.index');
 
