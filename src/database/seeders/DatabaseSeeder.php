@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             CourseSeeder::class,
             KalenderSeeder::class,
             ForumSeeder::class,
+            NotifikasiSeeder::class,
         ]);
     }
 }

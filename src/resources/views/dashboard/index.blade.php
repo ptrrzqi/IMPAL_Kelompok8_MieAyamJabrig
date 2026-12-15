@@ -141,5 +141,70 @@
             @endif
         </section>
     </div>
+
+    <!-- N002: Ringkasan Notifikasi & Pengingat Terbaru (FR-02) -->
+    <div class="col-12" id="ringkasan-notifikasi">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ed1e28" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                        </svg>
+                        <h5 class="fw-bold mb-0" style="color: #1e293b;">{{ __('lms.notification.dashboard_title') }}</h5>
+                        @if(($unreadNotifikasi ?? 0) > 0)
+                            <span class="badge rounded-pill" style="background-color: #fee2e2; color: #ed1e28;">
+                                {{ __('lms.notification.unread_badge', ['count' => $unreadNotifikasi]) }}
+                            </span>
+                        @endif
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        @if($user->isAdmin())
+                            <a href="{{ route('admin.notifikasi.log') }}" class="btn btn-sm btn-outline-secondary rounded-pill fw-semibold">
+                                {{ __('lms.notification.admin_log_btn') }}
+                            </a>
+                        @endif
+                        <a href="{{ route('notifikasi.index') }}" class="btn btn-sm btn-outline-danger rounded-pill fw-semibold">
+                            {{ __('lms.notification.view_all') }}
+                        </a>
+                    </div>
+                </div>
+
+                @forelse($notifikasiTerbaru as $notif)
+                    <a href="{{ route('notifikasi.show', $notif) }}"
+                       class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 p-3 rounded-3 text-decoration-none border mb-2 {{ $notif->sudah_dibaca ? 'bg-white border-light-subtle' : 'border-danger-subtle' }}"
+                       @unless($notif->sudah_dibaca) style="background-color: #fff5f5;" @endunless>
+                        <div class="d-flex align-items-start gap-2.5">
+                            <span class="rounded-circle flex-shrink-0 mt-1.5"
+                                  style="width: 8px; height: 8px; background-color: {{ $notif->sudah_dibaca ? '#cbd5e1' : '#ed1e28' }};"></span>
+                            <div>
+                                <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                                    <span class="badge rounded-pill {{ $notif->kategori_badge_class }}" style="font-size: 0.7rem;">
+                                        {{ $notif->kategori_label }}
+                                    </span>
+                                    @if($notif->mataKuliah)
+                                        <span class="text-muted small">{{ $notif->mataKuliah->nama_mk }}</span>
+                                    @endif
+                                    @unless($notif->sudah_dibaca)
+                                        <span class="badge bg-danger rounded-pill" style="font-size: 0.65rem;">{{ __('lms.notification.new_badge') }}</span>
+                                    @endunless
+                                </div>
+                                <div class="fw-semibold text-dark">{{ $notif->judul }}</div>
+                                <div class="text-muted small">{{ \Illuminate\Support\Str::limit($notif->isi_pesan, 130) }}</div>
+                            </div>
+                        </div>
+                        <div class="text-md-end flex-shrink-0 small text-muted">
+                            {{ $notif->waktu_dikirim->diffForHumans() }}
+                        </div>
+                    </a>
+                @empty
+                    <div class="text-center text-muted py-4 small">
+                        {{ __('lms.notification.empty_dashboard') }}
+                    </div>
+                @endforelse
+            </div>
+        </div>
+    </div>
 </div>
 @endsection

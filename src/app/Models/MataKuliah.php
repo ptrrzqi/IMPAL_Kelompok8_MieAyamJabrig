@@ -57,6 +57,12 @@ class MataKuliah extends Model
         return $this->hasMany(ForumDiskusi::class, 'matakuliah_id');
     }
 
+    /** @return HasMany<Notifikasi, $this> */
+    public function notifikasi(): HasMany
+    {
+        return $this->hasMany(Notifikasi::class, 'matakuliah_id');
+    }
+
     /** Apakah user boleh membuka mata kuliah ini (EnrollmentStatus controller). */
     public function canBeAccessedBy(User $user): bool
     {
