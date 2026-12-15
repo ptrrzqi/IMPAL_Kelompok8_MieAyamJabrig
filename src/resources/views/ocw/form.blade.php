@@ -13,12 +13,14 @@
         $initialChapters = $ocw->bab->map(fn ($b) => [
             'id' => $b->id,
             'judul_bab' => $b->judul_bab,
+            'judul_bab_en' => $b->judul_bab_en,
             'deskripsi_bab' => $b->deskripsi_bab,
+            'deskripsi_bab_en' => $b->deskripsi_bab_en,
             'nama_file' => $b->nama_file,
         ])->all();
     } else {
         $initialChapters = [
-            ['id' => '', 'judul_bab' => '', 'deskripsi_bab' => '', 'nama_file' => null],
+            ['id' => '', 'judul_bab' => '', 'judul_bab_en' => '', 'deskripsi_bab' => '', 'deskripsi_bab_en' => '', 'nama_file' => null],
         ];
     }
 @endphp
@@ -45,15 +47,26 @@
     @endif
 
     <div class="bg-white border border-secondary-subtle rounded-4 p-4 mb-4">
-        <div class="mb-3">
-            <label for="ocwTitle" class="form-label fw-semibold small">{{ __('lms.ocw.field_title') }} <span class="text-danger">*</span></label>
-            <input type="text"
-                   id="ocwTitle"
-                   name="judul_materi"
-                   class="form-control @error('judul_materi') is-invalid @enderror"
-                   value="{{ old('judul_materi', $ocw->judul_materi ?? '') }}"
-                   placeholder="{{ __('lms.ocw.field_title_placeholder') }}"
-                   required>
+        <div class="row g-3 mb-3">
+            <div class="col-12 col-md-6">
+                <label for="ocwTitle" class="form-label fw-semibold small">{{ __('lms.ocw.field_title') }} <span class="text-danger">*</span></label>
+                <input type="text"
+                       id="ocwTitle"
+                       name="judul_materi"
+                       class="form-control @error('judul_materi') is-invalid @enderror"
+                       value="{{ old('judul_materi', $ocw->judul_materi ?? '') }}"
+                       placeholder="{{ __('lms.ocw.field_title_placeholder') }}"
+                       required>
+            </div>
+            <div class="col-12 col-md-6">
+                <label for="ocwTitleEn" class="form-label fw-semibold small">{{ __('lms.ocw.field_title_en') }}</label>
+                <input type="text"
+                       id="ocwTitleEn"
+                       name="judul_materi_en"
+                       class="form-control @error('judul_materi_en') is-invalid @enderror"
+                       value="{{ old('judul_materi_en', $ocw->judul_materi_en ?? '') }}"
+                       placeholder="{{ __('lms.ocw.field_title_en_placeholder') }}">
+            </div>
         </div>
 
         <div class="mb-3">
@@ -78,14 +91,24 @@
             <div class="form-text">{{ __('lms.ocw.field_banner_hint') }}</div>
         </div>
 
-        <div class="mb-0">
-            <label for="ocwIntro" class="form-label fw-semibold small">{{ __('lms.ocw.field_intro') }} <span class="text-danger">*</span></label>
-            <textarea id="ocwIntro"
-                      name="pengantar"
-                      rows="4"
-                      class="form-control @error('pengantar') is-invalid @enderror"
-                      placeholder="{{ __('lms.ocw.field_intro_placeholder') }}"
-                      required>{{ old('pengantar', $ocw->pengantar ?? '') }}</textarea>
+        <div class="row g-3 mb-0">
+            <div class="col-12 col-md-6">
+                <label for="ocwIntro" class="form-label fw-semibold small">{{ __('lms.ocw.field_intro') }} <span class="text-danger">*</span></label>
+                <textarea id="ocwIntro"
+                          name="pengantar"
+                          rows="4"
+                          class="form-control @error('pengantar') is-invalid @enderror"
+                          placeholder="{{ __('lms.ocw.field_intro_placeholder') }}"
+                          required>{{ old('pengantar', $ocw->pengantar ?? '') }}</textarea>
+            </div>
+            <div class="col-12 col-md-6">
+                <label for="ocwIntroEn" class="form-label fw-semibold small">{{ __('lms.ocw.field_intro_en') }}</label>
+                <textarea id="ocwIntroEn"
+                          name="pengantar_en"
+                          rows="4"
+                          class="form-control @error('pengantar_en') is-invalid @enderror"
+                          placeholder="{{ __('lms.ocw.field_intro_en_placeholder') }}">{{ old('pengantar_en', $ocw->pengantar_en ?? '') }}</textarea>
+            </div>
         </div>
     </div>
 
@@ -107,21 +130,40 @@
                             {{ __('lms.ocw.remove_chapter_btn') }}
                         </button>
                     </div>
-                    <div class="mb-2">
-                        <label class="form-label small fw-semibold">{{ __('lms.ocw.field_chapter_title') }} <span class="text-danger">*</span></label>
-                        <input type="text"
-                               name="bab[{{ $i }}][judul_bab]"
-                               class="form-control"
-                               value="{{ $chapter['judul_bab'] ?? '' }}"
-                               placeholder="{{ __('lms.ocw.field_chapter_title_placeholder') }}"
-                               required>
+                    <div class="row g-2 mb-2">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label small fw-semibold">{{ __('lms.ocw.field_chapter_title') }} <span class="text-danger">*</span></label>
+                            <input type="text"
+                                   name="bab[{{ $i }}][judul_bab]"
+                                   class="form-control"
+                                   value="{{ $chapter['judul_bab'] ?? '' }}"
+                                   placeholder="{{ __('lms.ocw.field_chapter_title_placeholder') }}"
+                                   required>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label small fw-semibold">{{ __('lms.ocw.field_chapter_title_en') }}</label>
+                            <input type="text"
+                                   name="bab[{{ $i }}][judul_bab_en]"
+                                   class="form-control"
+                                   value="{{ $chapter['judul_bab_en'] ?? '' }}"
+                                   placeholder="{{ __('lms.ocw.field_chapter_title_en_placeholder') }}">
+                        </div>
                     </div>
-                    <div class="mb-2">
-                        <label class="form-label small fw-semibold">{{ __('lms.ocw.field_chapter_desc') }}</label>
-                        <textarea name="bab[{{ $i }}][deskripsi_bab]"
-                                  rows="2"
-                                  class="form-control"
-                                  placeholder="{{ __('lms.ocw.field_chapter_desc_placeholder') }}">{{ $chapter['deskripsi_bab'] ?? '' }}</textarea>
+                    <div class="row g-2 mb-2">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label small fw-semibold">{{ __('lms.ocw.field_chapter_desc') }}</label>
+                            <textarea name="bab[{{ $i }}][deskripsi_bab]"
+                                      rows="2"
+                                      class="form-control"
+                                      placeholder="{{ __('lms.ocw.field_chapter_desc_placeholder') }}">{{ $chapter['deskripsi_bab'] ?? '' }}</textarea>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label small fw-semibold">{{ __('lms.ocw.field_chapter_desc_en') }}</label>
+                            <textarea name="bab[{{ $i }}][deskripsi_bab_en]"
+                                      rows="2"
+                                      class="form-control"
+                                      placeholder="{{ __('lms.ocw.field_chapter_desc_en_placeholder') }}">{{ $chapter['deskripsi_bab_en'] ?? '' }}</textarea>
+                        </div>
                     </div>
                     <div class="mb-0">
                         <label class="form-label small fw-semibold">{{ __('lms.ocw.field_chapter_file') }}</label>
@@ -157,20 +199,38 @@
                 {{ __('lms.ocw.remove_chapter_btn') }}
             </button>
         </div>
-        <div class="mb-2">
-            <label class="form-label small fw-semibold">{{ __('lms.ocw.field_chapter_title') }} <span class="text-danger">*</span></label>
-            <input type="text"
-                   name="bab[__INDEX__][judul_bab]"
-                   class="form-control"
-                   placeholder="{{ __('lms.ocw.field_chapter_title_placeholder') }}"
-                   required>
+        <div class="row g-2 mb-2">
+            <div class="col-12 col-md-6">
+                <label class="form-label small fw-semibold">{{ __('lms.ocw.field_chapter_title') }} <span class="text-danger">*</span></label>
+                <input type="text"
+                       name="bab[__INDEX__][judul_bab]"
+                       class="form-control"
+                       placeholder="{{ __('lms.ocw.field_chapter_title_placeholder') }}"
+                       required>
+            </div>
+            <div class="col-12 col-md-6">
+                <label class="form-label small fw-semibold">{{ __('lms.ocw.field_chapter_title_en') }}</label>
+                <input type="text"
+                       name="bab[__INDEX__][judul_bab_en]"
+                       class="form-control"
+                       placeholder="{{ __('lms.ocw.field_chapter_title_en_placeholder') }}">
+            </div>
         </div>
-        <div class="mb-2">
-            <label class="form-label small fw-semibold">{{ __('lms.ocw.field_chapter_desc') }}</label>
-            <textarea name="bab[__INDEX__][deskripsi_bab]"
-                      rows="2"
-                      class="form-control"
-                      placeholder="{{ __('lms.ocw.field_chapter_desc_placeholder') }}"></textarea>
+        <div class="row g-2 mb-2">
+            <div class="col-12 col-md-6">
+                <label class="form-label small fw-semibold">{{ __('lms.ocw.field_chapter_desc') }}</label>
+                <textarea name="bab[__INDEX__][deskripsi_bab]"
+                          rows="2"
+                          class="form-control"
+                          placeholder="{{ __('lms.ocw.field_chapter_desc_placeholder') }}"></textarea>
+            </div>
+            <div class="col-12 col-md-6">
+                <label class="form-label small fw-semibold">{{ __('lms.ocw.field_chapter_desc_en') }}</label>
+                <textarea name="bab[__INDEX__][deskripsi_bab_en]"
+                          rows="2"
+                          class="form-control"
+                          placeholder="{{ __('lms.ocw.field_chapter_desc_en_placeholder') }}"></textarea>
+            </div>
         </div>
         <div class="mb-0">
             <label class="form-label small fw-semibold">{{ __('lms.ocw.field_chapter_file') }}</label>

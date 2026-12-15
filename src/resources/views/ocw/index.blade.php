@@ -48,7 +48,7 @@
                     @if($item->banner_img)
                         <a href="{{ route('ocw.show', $item) }}" class="d-block bg-light border-bottom" style="height: 168px; overflow: hidden;">
                             <img src="{{ route('ocw.banner', $item) }}"
-                                 alt="{{ $item->judul_materi }}"
+                                 alt="{{ $item->localized_judul }}"
                                  class="w-100 h-100"
                                  style="object-fit: cover;">
                         </a>
@@ -57,7 +57,7 @@
                            class="d-flex flex-column justify-content-between p-3 text-white text-decoration-none"
                            style="height: 120px; background: linear-gradient(135deg, #18212f 0%, #9b0f15 100%);">
                             <span class="small fw-semibold text-uppercase opacity-75" style="letter-spacing: 0.08em; font-size: 0.68rem;">OpenCourseWare</span>
-                            <span class="fw-bold fs-6 text-truncate">{{ $item->judul_materi }}</span>
+                            <span class="fw-bold fs-6 text-truncate">{{ $item->localized_judul }}</span>
                         </a>
                     @endif
 
@@ -73,12 +73,12 @@
 
                         <h5 class="fw-bold mb-2" style="color: #1e293b; font-size: 1.05rem;">
                             <a href="{{ route('ocw.show', $item) }}" class="text-decoration-none text-dark">
-                                {{ $item->judul_materi }}
+                                {{ $item->localized_judul }}
                             </a>
                         </h5>
 
                         <p class="text-muted small mb-4 flex-grow-1">
-                            {{ \Illuminate\Support\Str::limit($item->pengantar, 140) }}
+                            {{ \Illuminate\Support\Str::limit($item->localized_pengantar, 140) }}
                         </p>
 
                         <div class="pt-3 border-top d-flex justify-content-between align-items-center gap-2">

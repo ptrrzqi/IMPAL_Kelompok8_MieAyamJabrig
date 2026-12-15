@@ -20,8 +20,10 @@ class OpenCourseWare extends Model
     protected $fillable = [
         'user_id',
         'judul_materi',
+        'judul_materi_en',
         'banner_img',
         'pengantar',
+        'pengantar_en',
     ];
 
     /** @return BelongsTo<User, $this> */
@@ -42,5 +44,23 @@ class OpenCourseWare extends Model
     public function canBeManagedBy(?User $user): bool
     {
         return $user !== null && $user->isAdmin();
+    }
+
+    public function getLocalizedJudulAttribute(): string
+    {
+        if (app()->getLocale() === 'en' && filled($this->judul_materi_en)) {
+            return (string) $this->judul_materi_en;
+        }
+
+        return (string) $this->judul_materi;
+    }
+
+    public function getLocalizedPengantarAttribute(): string
+    {
+        if (app()->getLocale() === 'en' && filled($this->pengantar_en)) {
+            return (string) $this->pengantar_en;
+        }
+
+        return (string) $this->pengantar;
     }
 }

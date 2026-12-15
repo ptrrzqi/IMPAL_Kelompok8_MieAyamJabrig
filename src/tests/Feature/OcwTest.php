@@ -231,4 +231,57 @@ class OcwTest extends TestCase
 
         $this->get(route('ocw.bab.download', [$ocwB, $babA]))->assertNotFound();
     }
+
+    public function test_ocw_content_switches_between_indonesian_and_english_with_fallback(): void
+    {
+        $bilingual = OpenCourseWare::create([
+            'user_id' => $this->admin->id,
+            'judul_materi' => 'Pemrograman Python untuk Sains Data',
+            'judul_materi_en' => 'Python Programming for Data Science',
+            'pengantar' => 'Pengantar bahasa Indonesia.',
+            'pengantar_en' => 'English introduction text.',
+        ]);
+        $bilingual->bab()->create([
+            'urutan' => 1,
+            'judul_bab' => 'Bab 1: Dasar Sintaks',
+            'judul_bab_en' => 'Chapter 1: Core Syntax',
+            'deskripsi_bab' => 'Deskripsi bab Indonesia.',
+            'deskripsi_bab_en' => 'English chapter summary.',
+        ]);
+
+        $idOnly = OpenCourseWare::create([
+            'user_id' => $this->admin->id,
+            'judul_materi' => 'Materi Khusus Bahasa Indonesia',
+            'pengantar' => 'Hanya tersedia dalam bahasa Indonesia.',
+        ]);
+
+        // Indonesian locale (default)
+        $this->withSession(['locale' => 'id'])
+            ->get(route('ocw.show', $bilingual))
+            ->assertOk()
+            ->assertSee('Pemrograman Python untuk Sains Data')
+            ->assertSee('Bab 1: Dasar Sintaks');
+
+        // English locale displays English fields + searches by English keyword
+        $this->withSession(['locale' => 'en'])
+            ->get('/ocw?q=Data Science')
+            ->assertOk()
+            ->assertSee('Python Programming for Data Science')
+            ->assertSee('English introduction text.')
+            ->assertDontSee('Materi Khusus Bahasa Indonesia');
+
+        $this->withSession(['locale' => 'en'])
+            ->get(route('ocw.show', $bilingual))
+            ->assertOk()
+            ->assertSee('Python Programming for Data Science')
+            ->assertSee('Chapter 1: Core Syntax')
+            ->assertSee('English chapter summary.');
+
+        // Fallback to Indonesian when English columns are null
+        $this->withSession(['locale' => 'en'])
+            ->get(route('ocw.show', $idOnly))
+            ->assertOk()
+            ->assertSee('Materi Khusus Bahasa Indonesia')
+            ->assertSee('Hanya tersedia dalam bahasa Indonesia.');
+    }
 }

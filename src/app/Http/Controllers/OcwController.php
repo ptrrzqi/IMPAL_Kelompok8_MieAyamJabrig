@@ -37,8 +37,12 @@ class OcwController extends Controller
             $query->where(function ($builder) use ($q): void {
                 $builder
                     ->where('judul_materi', 'like', "%{$q}%")
+                    ->orWhere('judul_materi_en', 'like', "%{$q}%")
                     ->orWhere('pengantar', 'like', "%{$q}%")
-                    ->orWhereHas('bab', fn ($babQuery) => $babQuery->where('judul_bab', 'like', "%{$q}%"));
+                    ->orWhere('pengantar_en', 'like', "%{$q}%")
+                    ->orWhereHas('bab', fn ($babQuery) => $babQuery
+                        ->where('judul_bab', 'like', "%{$q}%")
+                        ->orWhere('judul_bab_en', 'like', "%{$q}%"));
             });
         }
 
@@ -107,7 +111,9 @@ class OcwController extends Controller
             $ocw = OpenCourseWare::create([
                 'user_id' => Auth::id(),
                 'judul_materi' => $data['judul_materi'],
+                'judul_materi_en' => $data['judul_materi_en'] ?? null,
                 'pengantar' => $data['pengantar'],
+                'pengantar_en' => $data['pengantar_en'] ?? null,
                 'banner_img' => $bannerFile?->store('ocw/banners', 'local'),
             ]);
 
@@ -120,7 +126,9 @@ class OcwController extends Controller
                 $ocw->bab()->create([
                     'urutan' => $order++,
                     'judul_bab' => $babInput['judul_bab'],
+                    'judul_bab_en' => $babInput['judul_bab_en'] ?? null,
                     'deskripsi_bab' => $babInput['deskripsi_bab'] ?? null,
+                    'deskripsi_bab_en' => $babInput['deskripsi_bab_en'] ?? null,
                     'file_path' => $filePath,
                     'nama_file' => $namaFile,
                 ]);
@@ -171,7 +179,9 @@ class OcwController extends Controller
 
             $ocw->update([
                 'judul_materi' => $data['judul_materi'],
+                'judul_materi_en' => $data['judul_materi_en'] ?? null,
                 'pengantar' => $data['pengantar'],
+                'pengantar_en' => $data['pengantar_en'] ?? null,
                 'banner_img' => $bannerPath,
             ]);
 
@@ -200,7 +210,9 @@ class OcwController extends Controller
                     $chapter->update([
                         'urutan' => $order++,
                         'judul_bab' => $babInput['judul_bab'],
+                        'judul_bab_en' => $babInput['judul_bab_en'] ?? null,
                         'deskripsi_bab' => $babInput['deskripsi_bab'] ?? null,
+                        'deskripsi_bab_en' => $babInput['deskripsi_bab_en'] ?? null,
                         'file_path' => $filePath,
                         'nama_file' => $namaFile,
                     ]);
@@ -212,7 +224,9 @@ class OcwController extends Controller
                     $created = $ocw->bab()->create([
                         'urutan' => $order++,
                         'judul_bab' => $babInput['judul_bab'],
+                        'judul_bab_en' => $babInput['judul_bab_en'] ?? null,
                         'deskripsi_bab' => $babInput['deskripsi_bab'] ?? null,
+                        'deskripsi_bab_en' => $babInput['deskripsi_bab_en'] ?? null,
                         'file_path' => $filePath,
                         'nama_file' => $namaFile,
                     ]);

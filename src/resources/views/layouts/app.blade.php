@@ -60,6 +60,10 @@
             </ul>
             @endauth
             <div class="d-flex align-items-center gap-2 gap-md-3 ms-auto flex-shrink-0">
+                <div class="btn-group btn-group-sm" role="group" aria-label="Language">
+                    <a href="{{ route('locale.switch', 'id') }}" class="btn {{ app()->getLocale() === 'id' ? 'btn-danger' : 'btn-outline-secondary' }} fw-semibold">ID</a>
+                    <a href="{{ route('locale.switch', 'en') }}" class="btn {{ app()->getLocale() === 'en' ? 'btn-danger' : 'btn-outline-secondary' }} fw-semibold">EN</a>
+                </div>
                 @auth
                     <!-- Notification Bell Icon + Unread Badge (FR-02) -->
                     <a href="{{ route('notifikasi.index') }}"
@@ -110,10 +114,6 @@
                         </button>
                     </form>
                 @else
-                    <div class="btn-group btn-group-sm" role="group" aria-label="Language">
-                        <a href="{{ route('locale.switch', 'id') }}" class="btn {{ app()->getLocale() === 'id' ? 'btn-danger' : 'btn-outline-secondary' }} fw-semibold">ID</a>
-                        <a href="{{ route('locale.switch', 'en') }}" class="btn {{ app()->getLocale() === 'en' ? 'btn-danger' : 'btn-outline-secondary' }} fw-semibold">EN</a>
-                    </div>
                     <a href="{{ route('login') }}" class="btn btn-sm btn-danger rounded-pill px-3 py-1.5 fw-semibold">
                         {{ __('lms.nav.login') }}
                     </a>

@@ -29,7 +29,7 @@ Mata kuliah Implementasi Perangkat Lunak - Telkom University, Semester 5.
 | FR-07 | Forum Diskusi | ✅ Selesai | Forum diskusi di dalam mata kuliah (P010–P013): dosen membuat forum per minggu materi, mahasiswa mengisi tanggapan sesuai materi minggu tersebut, dosen dapat menjawab secara opsional, moderasi pin/kunci/hapus, kontrol akses peserta mata kuliah |
 | FR-08 | OCW | ✅ Selesai | Katalog publik OpenCourseWare tanpa login (`/ocw`, akses dari panel kiri Login & navbar), pencarian (`SearchOCW`), detail multi-bab & unduh per bab (P003–P004), kelola unggah/edit/hapus & tambah bab dinamis khusus Admin (P005), dukungan bahasa ID/EN |
 
-Seluruh fitur **Must Have** (FR-01, FR-04, FR-05) serta **FR-02 Notifikasi**, **FR-03 Kalender**, **FR-07 Forum Diskusi**, dan **FR-08 OCW** (7 dari 8 FR) sudah terintegrasi penuh dengan database, dilindungi standar keamanan (`throttle` & security headers), dan terverifikasi lewat **CI pipeline** (Laravel Pint, PHPStan/Larastan level 5, **60 automated test** via `php artisan test`, serta Vite production build).
+Seluruh fitur **Must Have** (FR-01, FR-04, FR-05) serta **FR-02 Notifikasi**, **FR-03 Kalender**, **FR-07 Forum Diskusi**, dan **FR-08 OCW** (7 dari 8 FR) sudah terintegrasi penuh dengan database, dilindungi standar keamanan (`throttle` & security headers), dan terverifikasi lewat **CI pipeline** (Laravel Pint, PHPStan/Larastan level 5, **61 automated test** via `php artisan test`, serta Vite production build).
 
 ### Akun demo (password: `password123`)
 

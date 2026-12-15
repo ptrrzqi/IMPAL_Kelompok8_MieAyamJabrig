@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $ocw->judul_materi)
+@section('title', $ocw->localized_judul)
 
 @section('content')
 <nav aria-label="breadcrumb" class="mb-3">
@@ -9,7 +9,7 @@
             <li class="breadcrumb-item"><a href="{{ route('dashboard') }}" class="text-danger">{{ __('lms.nav.dashboard') }}</a></li>
         @endauth
         <li class="breadcrumb-item"><a href="{{ route('ocw.index') }}" class="text-danger">{{ __('lms.nav.ocw') }}</a></li>
-        <li class="breadcrumb-item active">{{ \Illuminate\Support\Str::limit($ocw->judul_materi, 60) }}</li>
+        <li class="breadcrumb-item active">{{ \Illuminate\Support\Str::limit($ocw->localized_judul, 60) }}</li>
     </ol>
 </nav>
 
@@ -18,7 +18,7 @@
     @if($ocw->banner_img)
         <div class="bg-light border-bottom" style="max-height: 300px; overflow: hidden;">
             <img src="{{ route('ocw.banner', $ocw) }}"
-                 alt="{{ $ocw->judul_materi }}"
+                 alt="{{ $ocw->localized_judul }}"
                  class="w-100"
                  style="max-height: 300px; object-fit: cover;">
         </div>
@@ -36,7 +36,7 @@
                         {{ __('lms.ocw.updated_at', ['date' => $ocw->updated_at->translatedFormat('d M Y')]) }}
                     </span>
                 </div>
-                <h2 class="fw-bold mb-1" style="color: #1e293b;">{{ $ocw->judul_materi }}</h2>
+                <h2 class="fw-bold mb-1" style="color: #1e293b;">{{ $ocw->localized_judul }}</h2>
                 @if($ocw->pembuat)
                     <div class="text-muted small">{{ __('lms.ocw.published_by', ['name' => $ocw->pembuat->name]) }}</div>
                 @endif
@@ -63,7 +63,7 @@
         <h6 class="fw-bold text-uppercase text-muted small mb-2" style="letter-spacing: 0.06em;">
             {{ __('lms.ocw.intro_heading') }}
         </h6>
-        <p class="mb-0 text-secondary" style="white-space: pre-line; line-height: 1.7;">{{ $ocw->pengantar }}</p>
+        <p class="mb-0 text-secondary" style="white-space: pre-line; line-height: 1.7;">{{ $ocw->localized_pengantar }}</p>
     </div>
 </article>
 
@@ -81,9 +81,9 @@
                     <div class="text-muted small fw-semibold mb-1">
                         {{ __('lms.ocw.chapter_label', ['number' => $chapter->urutan]) }}
                     </div>
-                    <h6 class="fw-bold text-dark mb-1">{{ $chapter->judul_bab }}</h6>
-                    @if($chapter->deskripsi_bab)
-                        <p class="text-muted small mb-1" style="white-space: pre-line;">{{ $chapter->deskripsi_bab }}</p>
+                    <h6 class="fw-bold text-dark mb-1">{{ $chapter->localized_judul }}</h6>
+                    @if($chapter->localized_deskripsi)
+                        <p class="text-muted small mb-1" style="white-space: pre-line;">{{ $chapter->localized_deskripsi }}</p>
                     @endif
                     @if($chapter->nama_file)
                         <div class="small text-secondary">{{ $chapter->nama_file }}</div>

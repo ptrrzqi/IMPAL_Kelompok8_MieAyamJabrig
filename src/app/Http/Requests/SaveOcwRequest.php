@@ -18,13 +18,17 @@ class SaveOcwRequest extends FormRequest
     {
         return [
             'judul_materi' => ['required', 'string', 'max:255'],
+            'judul_materi_en' => ['nullable', 'string', 'max:255'],
             'pengantar' => ['required', 'string', 'max:5000'],
+            'pengantar_en' => ['nullable', 'string', 'max:5000'],
             'banner_img' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'remove_banner' => ['nullable', 'boolean'],
             'bab' => ['required', 'array', 'min:1'],
             'bab.*.id' => ['nullable', 'integer'],
             'bab.*.judul_bab' => ['required', 'string', 'max:255'],
+            'bab.*.judul_bab_en' => ['nullable', 'string', 'max:255'],
             'bab.*.deskripsi_bab' => ['nullable', 'string', 'max:5000'],
+            'bab.*.deskripsi_bab_en' => ['nullable', 'string', 'max:5000'],
             'bab.*.file' => ['nullable', 'file', 'max:51200', 'mimes:pdf,ppt,pptx,doc,docx,xls,xlsx,zip,rar,txt,png,jpg,jpeg,mp4'],
         ];
     }

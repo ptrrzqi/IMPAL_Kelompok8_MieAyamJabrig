@@ -16,7 +16,9 @@ class OcwBab extends Model
         'ocw_id',
         'urutan',
         'judul_bab',
+        'judul_bab_en',
         'deskripsi_bab',
+        'deskripsi_bab_en',
         'file_path',
         'nama_file',
     ];
@@ -32,5 +34,23 @@ class OcwBab extends Model
     public function ocw(): BelongsTo
     {
         return $this->belongsTo(OpenCourseWare::class, 'ocw_id');
+    }
+
+    public function getLocalizedJudulAttribute(): string
+    {
+        if (app()->getLocale() === 'en' && filled($this->judul_bab_en)) {
+            return (string) $this->judul_bab_en;
+        }
+
+        return (string) $this->judul_bab;
+    }
+
+    public function getLocalizedDeskripsiAttribute(): ?string
+    {
+        if (app()->getLocale() === 'en' && filled($this->deskripsi_bab_en)) {
+            return (string) $this->deskripsi_bab_en;
+        }
+
+        return $this->deskripsi_bab;
     }
 }
