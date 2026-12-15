@@ -29,7 +29,7 @@
                 <h6 class="fw-bold mb-1 mt-1 text-dark">{{ $course->nama_mk }}</h6>
                 <div class="text-muted small">
                     {{ __('lms.course.lecturer') }}: {{ $course->dosen->name ?? '-' }} &bull;
-                    {{ $course->materi_count }} {{ __('lms.course.materials') }} &bull; {{ $course->tugas_count }} {{ __('lms.course.assignments') }}
+                    {{ $course->materi_count }} {{ __('lms.course.materials') }} &bull; {{ $course->tugas_count }} {{ __('lms.course.assignments') }} &bull; {{ $course->forum_diskusi_count }} {{ __('lms.course.discussions') }}
                     @unless($user->isMahasiswa()) &bull; {{ $course->mahasiswa_count }} {{ __('lms.course.students') }} @endunless
                 </div>
             </div>

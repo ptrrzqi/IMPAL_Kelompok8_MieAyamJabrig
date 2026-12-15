@@ -16,20 +16,20 @@ Mata kuliah Implementasi Perangkat Lunak - Telkom University, Semester 5.
 
 ---
 
-## Progress Implementasi (24 November 2026)
+## Progress Implementasi (15 Desember 2026)
 
 | Kode | Fitur | Status | Keterangan |
 | :-: | :--- | :-: | :--- |
-| FR-01 | Login | ✅ Selesai | Login NIM/NIP/username/email, rate limit, logout, redirect dashboard |
-| FR-04 | Main Course | ✅ Selesai | Daftar mata kuliah dari database, pencarian, filter status, pengurutan, progress, halaman *Tidak Terdaftar* (P001, P002) |
-| FR-05 | Mata Kuliah | ✅ Selesai | Detail per minggu (P003), dosen upload materi & tugas (P004/P005), mahasiswa unduh materi & *Add Submission* (P006), dosen menilai + feedback, kontrol akses per peran |
-| FR-02 | Notifikasi | ⏳ Berikutnya | |
-| FR-03 | Kalender | ⏳ Berikutnya | |
+| FR-01 | Login | ✅ Selesai | Login NIM/NIP/username/email, rate limit, logout, redirect dashboard, dukungan bahasa ID/EN |
+| FR-02 | Notifikasi | ✅ Selesai | Inbox & detail notifikasi (N001–N005), badge unread navbar, ringkasan Dashboard, notifikasi otomatis materi/tugas/pengumpulan/nilai/deadline, log pengiriman & retry Admin, dukungan bahasa ID/EN |
+| FR-03 | Kalender | ✅ Selesai | Kalender bulanan & agenda harian (K001–K005), sinkron otomatis tenggat tugas, event ujian/kuis & event global, filter jenis & MK, kelola event (Admin/Dosen), serta blok Pengingat Deadline Tugas per mata kuliah di Dashboard |
+| FR-04 | Main Course | ✅ Selesai | Ringkasan 5 MK terakhir diakses di Dashboard + halaman khusus `/matakuliah` (*Lihat Selengkapnya*), pencarian, filter status, pengurutan, progress, halaman *Tidak Terdaftar* (P001, P002), komponen Blade |
+| FR-05 | Mata Kuliah | ✅ Selesai | Detail per minggu (P003), dosen upload materi & tugas (P004/P005), mahasiswa unduh materi & *Add Submission* (P006), dosen menilai + feedback, Policy & FormRequest, kontrol akses per peran |
 | FR-06 | Integrasi Zoom | ⏳ Berikutnya | |
-| FR-07 | Forum Diskusi | ⏳ Berikutnya | |
+| FR-07 | Forum Diskusi | ✅ Selesai | Forum diskusi di dalam mata kuliah (P010–P013): dosen membuat forum per minggu materi, mahasiswa mengisi tanggapan sesuai materi minggu tersebut, dosen dapat menjawab secara opsional, moderasi pin/kunci/hapus, kontrol akses peserta mata kuliah |
 | FR-08 | OCW | ⏳ Berikutnya | |
 
-Seluruh fitur **Must Have** (FR-01, FR-04, FR-05) sudah berjalan dengan database.
+Seluruh fitur **Must Have** (FR-01, FR-04, FR-05) serta **FR-02 Notifikasi**, **FR-03 Kalender**, dan **FR-07 Forum Diskusi** (6 dari 8 FR) sudah terintegrasi penuh dengan database, dilindungi standar keamanan (`throttle` & security headers), dan terverifikasi lewat **CI pipeline** (Laravel Pint, PHPStan/Larastan level 5, **55 automated test / 276 assertions** via `php artisan test`, serta Vite production build).
 
 ### Akun demo (password: `password123`)
 

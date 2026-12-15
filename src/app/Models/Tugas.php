@@ -5,9 +5,13 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * Entity: Materi/Tugas/Quiz Item (DPPL #5).
+ *
+ * @property Carbon $waktu_buka
+ * @property Carbon $deadline
  */
 class Tugas extends Model
 {
@@ -36,6 +40,12 @@ class Tugas extends Model
     public function pengumpulan(): HasMany
     {
         return $this->hasMany(PengumpulanTugas::class, 'tugas_id');
+    }
+
+    /** @return HasMany<Notifikasi, $this> */
+    public function notifikasi(): HasMany
+    {
+        return $this->hasMany(Notifikasi::class, 'tugas_id');
     }
 
     public function isBelumDibuka(): bool

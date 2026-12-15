@@ -17,6 +17,9 @@ class DatabaseSeeder extends Seeder
         $this->call([
             UserSeeder::class,
             CourseSeeder::class,
+            KalenderSeeder::class,
+            ForumSeeder::class,
+            NotifikasiSeeder::class,
         ]);
     }
 }
