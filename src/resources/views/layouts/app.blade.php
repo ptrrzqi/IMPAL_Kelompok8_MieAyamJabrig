@@ -30,28 +30,56 @@
             </a>
 
             @auth
-            <ul class="navbar-nav flex-row gap-3 ms-4 d-none d-md-flex">
+            <ul class="navbar-nav flex-row gap-3 ms-3 ms-lg-4 d-none d-lg-flex">
                 <li class="nav-item">
-                    <a class="nav-link fw-semibold {{ request()->routeIs('dashboard') ? 'text-danger' : 'text-secondary' }}" href="{{ route('dashboard') }}">{{ __('lms.nav.dashboard') }}</a>
+                    <a class="nav-link fw-semibold text-nowrap {{ request()->routeIs('dashboard') ? 'text-danger' : 'text-secondary' }}" href="{{ route('dashboard') }}">{{ __('lms.nav.dashboard') }}</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link fw-semibold {{ request()->routeIs('matakuliah.*', 'tugas.*') ? 'text-danger' : 'text-secondary' }}" href="{{ route('matakuliah.index') }}">{{ __('lms.nav.courses') }}</a>
+                    <a class="nav-link fw-semibold text-nowrap {{ request()->routeIs('matakuliah.*', 'tugas.*') ? 'text-danger' : 'text-secondary' }}" href="{{ route('matakuliah.index') }}">{{ __('lms.nav.courses') }}</a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link fw-semibold text-nowrap {{ request()->routeIs('notifikasi.*') ? 'text-danger' : 'text-secondary' }}" href="{{ route('notifikasi.index') }}">{{ __('lms.nav.notifications') }}</a>
+                </li>
+                @if(Auth::user()->isAdmin())
+                <li class="nav-item">
+                    <a class="nav-link fw-semibold text-nowrap {{ request()->routeIs('admin.notifikasi.*') ? 'text-danger' : 'text-secondary' }}" href="{{ route('admin.notifikasi.log') }}">{{ __('lms.nav.notification_logs') }}</a>
+                </li>
+                @endif
             </ul>
             @endauth
-            <div class="d-flex align-items-center gap-2 gap-md-3 ms-auto">
+            <div class="d-flex align-items-center gap-2 gap-md-3 ms-auto flex-shrink-0">
                 @auth
+                    <!-- Notification Bell Icon + Unread Badge (FR-02) -->
+                    <a href="{{ route('notifikasi.index') }}"
+                       class="btn btn-light border rounded-circle position-relative d-flex align-items-center justify-content-center flex-shrink-0 {{ request()->routeIs('notifikasi.*') ? 'border-danger text-danger' : 'text-secondary' }}"
+                       style="width: 40px; height: 40px;"
+                       title="{{ __('lms.nav.notifications') }}"
+                       aria-label="{{ __('lms.nav.notifications') }}{{ ($unreadNotifikasiCount ?? 0) > 0 ? ' (' . __('lms.notification.unread_badge', ['count' => $unreadNotifikasiCount]) . ')' : '' }}">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                        </svg>
+                        @if(($unreadNotifikasiCount ?? 0) > 0)
+                            <span id="navbar-unread-badge"
+                                  data-unread-count="{{ $unreadNotifikasiCount }}"
+                                  class="position-absolute top-0 start-100 translate-middle badge rounded-pill"
+                                  style="background-color: #ed1e28; font-size: 0.65rem; min-width: 19px;">
+                                {{ $unreadNotifikasiCount > 99 ? '99+' : $unreadNotifikasiCount }}
+                            </span>
+                        @endif
+                    </a>
+
                     <!-- Role Badge & User Info -->
-                    <div class="d-flex align-items-center gap-2.5 bg-light rounded-pill px-3 py-1.5 border">
-                        <div class="rounded-circle text-white d-flex align-items-center justify-content-center fw-bold"
+                    <div class="d-flex align-items-center gap-2 bg-light rounded-pill px-3 py-1.5 border flex-shrink-0">
+                        <div class="rounded-circle text-white d-flex align-items-center justify-content-center fw-bold flex-shrink-0"
                              style="width: 32px; height: 32px; font-size: 0.85rem; background-color: #ed1e28;">
                             {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
                         </div>
-                        <div class="d-none d-md-flex flex-column text-start lh-sm">
-                            <span class="fw-semibold text-dark" style="font-size: 0.8125rem;">{{ Auth::user()->name }}</span>
-                            <span class="text-muted" style="font-size: 0.72rem;">{{ Auth::user()->identifier_label }}: {{ Auth::user()->username }}</span>
+                        <div class="d-none d-xl-flex flex-column text-start lh-sm">
+                            <span class="fw-semibold text-dark text-nowrap" style="font-size: 0.8125rem;">{{ Auth::user()->name }}</span>
+                            <span class="text-muted text-nowrap" style="font-size: 0.72rem;">{{ Auth::user()->identifier_label }}: {{ Auth::user()->username }}</span>
                         </div>
-                        <span class="badge rounded-pill fw-semibold ms-1"
+                        <span class="badge rounded-pill fw-semibold ms-1 text-nowrap"
                               style="background-color: #fee2e2; color: #ed1e28; font-size: 0.7rem; padding: 0.35em 0.75em;">
                             {{ Auth::user()->role_badge }}
                         </span>

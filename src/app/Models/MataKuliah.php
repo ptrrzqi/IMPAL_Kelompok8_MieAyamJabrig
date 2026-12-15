@@ -51,6 +51,11 @@ class MataKuliah extends Model
         return $this->hasMany(Tugas::class, 'matakuliah_id');
     }
 
+    public function notifikasi(): HasMany
+    {
+        return $this->hasMany(Notifikasi::class, 'matakuliah_id');
+    }
+
     /** Apakah user boleh membuka mata kuliah ini (EnrollmentStatus controller). */
     public function canBeAccessedBy(User $user): bool
     {

@@ -7,6 +7,7 @@ use App\Models\MataKuliah;
 use App\Models\Tugas;
 use App\Models\User;
 use App\Models\UserCourseAccess;
+use App\Services\NotifikasiService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -16,6 +17,10 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class TugasController extends Controller
 {
+    public function __construct(
+        private readonly NotifikasiService $notifikasiService,
+    ) {}
+
     /** P004: dosen menambah tugas. */
     public function store(StoreTugasRequest $request, MataKuliah $mataKuliah): RedirectResponse
     {
@@ -30,6 +35,10 @@ class TugasController extends Controller
 
         // progress mahasiswa berubah karena total tugas bertambah
         $mataKuliah->recalculateAllProgress();
+
+        /** @var User $user */
+        $user = Auth::user();
+        $this->notifikasiService->notifikasiTugasBaru($tugas, $user);
 
         return back()->with('success', __('lms.messages.task_added'));
     }

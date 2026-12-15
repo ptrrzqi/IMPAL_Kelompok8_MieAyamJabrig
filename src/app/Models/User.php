@@ -60,6 +60,11 @@ class User extends Authenticatable
         return $this->hasMany(PengumpulanTugas::class, 'mahasiswa_id');
     }
 
+    public function notifikasi(): HasMany
+    {
+        return $this->hasMany(Notifikasi::class, 'user_id');
+    }
+
     /**
      * Check if user is a student (Mahasiswa)
      */

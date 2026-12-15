@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreMateriRequest;
 use App\Models\MataKuliah;
 use App\Models\Materi;
+use App\Services\NotifikasiService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -15,18 +16,24 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class MateriController extends Controller
 {
+    public function __construct(
+        private readonly NotifikasiService $notifikasiService,
+    ) {}
+
     public function store(StoreMateriRequest $request, MataKuliah $mataKuliah): RedirectResponse
     {
         $data = $request->validated();
         $file = $request->file('file');
 
-        $mataKuliah->materi()->create([
+        $materi = $mataKuliah->materi()->create([
             'minggu_ke' => $data['minggu_ke'],
             'judul_materi' => $data['judul_materi'],
             'deskripsi' => $data['deskripsi'] ?? null,
             'file_path' => $file->store("materi/{$mataKuliah->id}", 'local'),
             'file_name' => $file->getClientOriginalName(),
         ]);
+
+        $this->notifikasiService->notifikasiMateriBaru($materi);
 
         return back()->with('success', __('lms.messages.material_added'));
     }

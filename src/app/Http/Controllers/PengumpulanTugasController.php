@@ -7,6 +7,7 @@ use App\Http\Requests\StorePengumpulanRequest;
 use App\Models\PengumpulanTugas;
 use App\Models\Tugas;
 use App\Models\User;
+use App\Services\NotifikasiService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -18,6 +19,10 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class PengumpulanTugasController extends Controller
 {
+    public function __construct(
+        private readonly NotifikasiService $notifikasiService,
+    ) {}
+
     public function store(StorePengumpulanRequest $request, Tugas $tugas): RedirectResponse
     {
         /** @var User $user */
@@ -41,7 +46,7 @@ class PengumpulanTugasController extends Controller
         }
 
         $file = $request->file('file');
-        PengumpulanTugas::updateOrCreate(
+        $pengumpulan = PengumpulanTugas::updateOrCreate(
             ['tugas_id' => $tugas->id, 'mahasiswa_id' => $user->id],
             [
                 'file_tugas' => $file->store("pengumpulan/{$tugas->id}", 'local'),
@@ -52,6 +57,9 @@ class PengumpulanTugasController extends Controller
         );
 
         $mk->recalculateProgress($user);
+
+        // Kirim konfirmasi pengumpulan hanya ke mahasiswa (tidak spam dosen)
+        $this->notifikasiService->notifikasiPengumpulanTugas($pengumpulan, $existing !== null);
 
         return back()->with('success', $existing ? __('lms.messages.submission_updated') : __('lms.messages.submission_created'));
     }
@@ -67,6 +75,8 @@ class PengumpulanTugasController extends Controller
     public function nilai(GradePengumpulanRequest $request, PengumpulanTugas $pengumpulan): RedirectResponse
     {
         $pengumpulan->update($request->validated());
+
+        $this->notifikasiService->notifikasiPenilaianTugas($pengumpulan->refresh());
 
         return back()->with('success', __('lms.messages.grade_saved', ['name' => $pengumpulan->mahasiswa->name]));
     }
