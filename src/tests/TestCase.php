@@ -7,6 +7,15 @@ use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Bypass Vite manifest lookup in PHPUnit so tests work on fresh clones & CI
+        // (Vite compilation is verified separately by the frontend-build CI job).
+        $this->withoutVite();
+    }
+
     public function createApplication(): Application
     {
         // Always isolate tests to in-memory SQLite even when Docker sets DB_CONNECTION=mariadb
