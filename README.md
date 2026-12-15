@@ -25,11 +25,11 @@ Mata kuliah Implementasi Perangkat Lunak - Telkom University, Semester 5.
 | FR-03 | Kalender | ✅ Selesai | Kalender bulanan & agenda harian (K001–K005), sinkron otomatis tenggat tugas, event ujian/kuis & event global, filter jenis & MK, kelola event (Admin/Dosen), serta blok Pengingat Deadline Tugas per mata kuliah di Dashboard |
 | FR-04 | Main Course | ✅ Selesai | Ringkasan 5 MK terakhir diakses di Dashboard + halaman khusus `/matakuliah` (*Lihat Selengkapnya*), pencarian, filter status, pengurutan, progress, halaman *Tidak Terdaftar* (P001, P002), komponen Blade |
 | FR-05 | Mata Kuliah | ✅ Selesai | Detail per minggu (P003), dosen upload materi & tugas (P004/P005), mahasiswa unduh materi & *Add Submission* (P006), dosen menilai + feedback, Policy & FormRequest, kontrol akses per peran |
-| FR-06 | Integrasi Zoom | ⏳ Berikutnya | |
+| FR-06 | Integrasi Zoom | ✅ Selesai | Integrasi Zoom Meeting via Server-to-Server OAuth API (Z001–Z004) di dalam tab Mata Kuliah, sinkronisasi otomatis ke Kalender & Notifikasi, tombol Host/Join, salin link & passcode, dukungan bahasa ID/EN |
 | FR-07 | Forum Diskusi | ✅ Selesai | Forum diskusi di dalam mata kuliah (P010–P013): dosen membuat forum per minggu materi, mahasiswa mengisi tanggapan sesuai materi minggu tersebut, dosen dapat menjawab secara opsional, moderasi pin/kunci/hapus, kontrol akses peserta mata kuliah |
-| FR-08 | OCW | ⏳ Berikutnya | |
+| FR-08 | OCW | ✅ Selesai | Katalog publik OpenCourseWare tanpa login (`/ocw`, akses dari panel kiri Login & navbar), pencarian (`SearchOCW`), detail multi-bab & unduh per bab (P003–P004), kelola unggah/edit/hapus & tambah bab dinamis khusus Admin (P005), konten & antarmuka dwibahasa ID/EN |
 
-Seluruh fitur **Must Have** (FR-01, FR-04, FR-05) serta **FR-02 Notifikasi**, **FR-03 Kalender**, dan **FR-07 Forum Diskusi** (6 dari 8 FR) sudah terintegrasi penuh dengan database, dilindungi standar keamanan (`throttle` & security headers), dan terverifikasi lewat **CI pipeline** (Laravel Pint, PHPStan/Larastan level 5, **55 automated test / 276 assertions** via `php artisan test`, serta Vite production build).
+Seluruh **8 dari 8 Functional Requirements (FR-01 hingga FR-08)** sudah terintegrasi penuh dengan database, dilindungi standar keamanan (`throttle` & security headers), dan terverifikasi lewat **CI pipeline** (Laravel Pint, PHPStan/Larastan level 5, automated test via `php artisan test`, serta Vite production build).
 
 ### Akun demo (password: `password123`)
 

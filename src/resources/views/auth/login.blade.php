@@ -28,6 +28,13 @@
                 <p class="hero-lead">{{ __('lms.auth.hero_lead') }}</p>
             </div>
 
+            <!-- Left Sidebar Quick Access: Public OpenCourseWare (FR-08) -->
+            <div class="hero-ocw-panel">
+                <div class="hero-ocw-kicker">{{ __('lms.auth.ocw_kicker') }}</div>
+                <p class="hero-ocw-desc">{{ __('lms.auth.ocw_desc') }}</p>
+                <a href="{{ route('ocw.index') }}" class="btn-hero-ocw">{{ __('lms.auth.ocw_cta') }}</a>
+            </div>
+
             <!-- Bottom Tagline -->
             <div class="hero-footer-divider">
                 <div class="hero-subtagline">{{ __('lms.auth.hero_subtagline') }}</div>

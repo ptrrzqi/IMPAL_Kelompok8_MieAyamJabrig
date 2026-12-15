@@ -11,6 +11,7 @@ use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MataKuliahController;
 use App\Http\Controllers\MateriController;
 use App\Http\Controllers\NotifikasiController;
+use App\Http\Controllers\OcwController;
 use App\Http\Controllers\PengumpulanTugasController;
 use App\Http\Controllers\TugasController;
 use App\Http\Controllers\ZoomMeetingController;
@@ -27,6 +28,12 @@ Route::get('/', HomeController::class);
 
 // Locale Switcher (accessible from Login page)
 Route::get('/locale/{locale}', [LocaleController::class, 'switch'])->name('locale.switch');
+
+// Public OpenCourseWare (FR-08 / P003 - P004) — accessible with or without login
+Route::get('/ocw', [OcwController::class, 'index'])->name('ocw.index');
+Route::get('/ocw/{ocw}', [OcwController::class, 'show'])->whereNumber('ocw')->name('ocw.show');
+Route::get('/ocw/{ocw}/banner', [OcwController::class, 'banner'])->whereNumber('ocw')->name('ocw.banner');
+Route::get('/ocw/{ocw}/bab/{bab}/download', [OcwController::class, 'download'])->whereNumber(['ocw', 'bab'])->name('ocw.bab.download');
 
 // Guest Authentication Routes (FR-01 / L001)
 Route::middleware('guest')->group(function () {
@@ -63,7 +70,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/notifikasi/{notifikasi}', [NotifikasiController::class, 'show'])->name('notifikasi.show');
     Route::get('/admin/notifikasi/log', [AdminNotifikasiController::class, 'index'])->name('admin.notifikasi.log');
 
-    // Rate-limited mutating endpoints (upload, submission, grading, delete, calendar, forum & notifications)
+    // FR-08 OpenCourseWare Admin Pages (P005)
+    Route::get('/ocw/create', [OcwController::class, 'create'])->name('ocw.create');
+    Route::get('/ocw/{ocw}/edit', [OcwController::class, 'edit'])->whereNumber('ocw')->name('ocw.edit');
+
+    // Rate-limited mutating endpoints (upload, submission, grading, delete, calendar, forum, notifications & OCW)
     Route::middleware('throttle:60,1')->group(function () {
         Route::post('/matakuliah/{mataKuliah}/materi', [MateriController::class, 'store'])->name('materi.store');
         Route::post('/matakuliah/{mataKuliah}/tugas', [TugasController::class, 'store'])->name('tugas.store');
@@ -84,6 +95,9 @@ Route::middleware('auth')->group(function () {
         Route::patch('/notifikasi/{notifikasi}/baca', [NotifikasiController::class, 'tandaiDibaca'])->name('notifikasi.read');
         Route::post('/admin/notifikasi/{notifikasi}/retry', [AdminNotifikasiController::class, 'retry'])->name('admin.notifikasi.retry');
         Route::post('/admin/notifikasi/simulasi-gagal', [AdminNotifikasiController::class, 'simulasiGagal'])->name('admin.notifikasi.simulasi-gagal');
+        Route::post('/ocw', [OcwController::class, 'store'])->name('ocw.store');
+        Route::patch('/ocw/{ocw}', [OcwController::class, 'update'])->whereNumber('ocw')->name('ocw.update');
+        Route::delete('/ocw/{ocw}', [OcwController::class, 'destroy'])->whereNumber('ocw')->name('ocw.destroy');
         Route::post('/matakuliah/{mataKuliah}/zoom', [ZoomMeetingController::class, 'store'])->name('zoom.store');
         Route::patch('/matakuliah/{mataKuliah}/zoom/{zoomMeeting}', [ZoomMeetingController::class, 'update'])->name('zoom.update');
         Route::delete('/matakuliah/{mataKuliah}/zoom/{zoomMeeting}', [ZoomMeetingController::class, 'destroy'])->name('zoom.destroy');
