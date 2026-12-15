@@ -1062,3 +1062,28 @@ body.auth-body {
     text-align: center;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
+
+.ocw-detail-header {
+    background: linear-gradient(135deg, #18212f 0%, #9b0f15 100%);
+    color: #ffffff;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.ocw-detail-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    background-color: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+}
+
+.ocw-detail-meta {
+    font-size: 0.8125rem;
+    color: rgba(255, 255, 255, 0.8);
+    font-variant-numeric: tabular-nums;
+}

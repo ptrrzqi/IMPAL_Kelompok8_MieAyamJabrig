@@ -24,43 +24,43 @@
         </div>
     @endif
 
-    <div class="p-4 p-md-5">
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-3">
+    <div class="ocw-detail-header p-4 p-md-5">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3">
             <div>
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                    <span class="badge rounded-pill" style="background-color: #fee2e2; color: #ed1e28;">OpenCourseWare</span>
-                    <span class="badge bg-light text-secondary border rounded-pill">
+                    <span class="ocw-detail-badge">OpenCourseWare</span>
+                    <span class="ocw-detail-badge">
                         {{ __('lms.ocw.chapter_count', ['count' => $ocw->bab->count()]) }}
                     </span>
-                    <span class="text-muted small">
+                    <span class="ocw-detail-meta">
                         {{ __('lms.ocw.updated_at', ['date' => $ocw->updated_at->translatedFormat('d M Y')]) }}
                     </span>
                 </div>
-                <h2 class="fw-bold mb-1" style="color: #1e293b;">{{ $ocw->localized_judul }}</h2>
+                <h2 class="fw-semibold mb-1 text-white">{{ $ocw->localized_judul }}</h2>
                 @if($ocw->pembuat)
-                    <div class="text-muted small">{{ __('lms.ocw.published_by', ['name' => $ocw->pembuat->name]) }}</div>
+                    <div class="ocw-detail-meta">{{ __('lms.ocw.published_by', ['name' => $ocw->pembuat->name]) }}</div>
                 @endif
             </div>
 
             @if($canManage)
                 <div class="d-flex gap-2 flex-shrink-0">
-                    <a href="{{ route('ocw.edit', $ocw) }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold">
+                    <a href="{{ route('ocw.edit', $ocw) }}" class="btn btn-sm btn-outline-light rounded-3 px-3 fw-semibold">
                         {{ __('lms.ocw.edit_btn') }}
                     </a>
                     <form method="POST" action="{{ route('ocw.destroy', $ocw) }}" onsubmit="return confirm(@js(__('lms.ocw.confirm_delete')))">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-semibold">
+                        <button type="submit" class="btn btn-sm btn-light text-danger rounded-3 px-3 fw-semibold">
                             {{ __('lms.ocw.delete_btn') }}
                         </button>
                     </form>
                 </div>
             @endif
         </div>
+    </div>
 
-        <hr class="my-4">
-
-        <h6 class="fw-bold text-uppercase text-muted small mb-2" style="letter-spacing: 0.06em;">
+    <div class="p-4 p-md-5">
+        <h6 class="fw-semibold text-uppercase text-muted small mb-2" style="letter-spacing: 0.06em;">
             {{ __('lms.ocw.intro_heading') }}
         </h6>
         <p class="mb-0 text-secondary" style="white-space: pre-line; line-height: 1.7;">{{ $ocw->localized_pengantar }}</p>
