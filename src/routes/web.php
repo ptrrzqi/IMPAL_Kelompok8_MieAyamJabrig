@@ -46,23 +46,24 @@ Route::middleware('auth')->group(function () {
     // FR-04 & FR-05 Mata Kuliah (P002 - P006)
     Route::get('/matakuliah', [MataKuliahController::class, 'index'])->name('matakuliah.index');
     Route::get('/matakuliah/{mataKuliah}', [MataKuliahController::class, 'show'])->name('matakuliah.show');
-    Route::post('/matakuliah/{mataKuliah}/materi', [MateriController::class, 'store'])->name('materi.store');
-    Route::post('/matakuliah/{mataKuliah}/tugas', [TugasController::class, 'store'])->name('tugas.store');
-
     Route::get('/materi/{materi}/download', [MateriController::class, 'download'])->name('materi.download');
-    Route::delete('/materi/{materi}', [MateriController::class, 'destroy'])->name('materi.destroy');
-
     Route::get('/tugas/{tugas}', [TugasController::class, 'show'])->name('tugas.show');
     Route::get('/tugas/{tugas}/lampiran', [TugasController::class, 'lampiran'])->name('tugas.lampiran');
-    Route::delete('/tugas/{tugas}', [TugasController::class, 'destroy'])->name('tugas.destroy');
-    Route::post('/tugas/{tugas}/pengumpulan', [PengumpulanTugasController::class, 'store'])->name('pengumpulan.store');
-
     Route::get('/pengumpulan/{pengumpulan}/download', [PengumpulanTugasController::class, 'download'])->name('pengumpulan.download');
-    Route::patch('/pengumpulan/{pengumpulan}/nilai', [PengumpulanTugasController::class, 'nilai'])->name('pengumpulan.nilai');
 
     // FR-03 Kalender (K001 - K005)
     Route::get('/kalender', [KalenderController::class, 'index'])->name('kalender.index');
-    Route::post('/kalender', [KalenderController::class, 'store'])->name('kalender.store');
-    Route::patch('/kalender/{kalender}', [KalenderController::class, 'update'])->name('kalender.update');
-    Route::delete('/kalender/{kalender}', [KalenderController::class, 'destroy'])->name('kalender.destroy');
+
+    // Rate-limited mutating endpoints (upload, submission, grading, delete, calendar mutations)
+    Route::middleware('throttle:60,1')->group(function () {
+        Route::post('/matakuliah/{mataKuliah}/materi', [MateriController::class, 'store'])->name('materi.store');
+        Route::post('/matakuliah/{mataKuliah}/tugas', [TugasController::class, 'store'])->name('tugas.store');
+        Route::delete('/materi/{materi}', [MateriController::class, 'destroy'])->name('materi.destroy');
+        Route::delete('/tugas/{tugas}', [TugasController::class, 'destroy'])->name('tugas.destroy');
+        Route::post('/tugas/{tugas}/pengumpulan', [PengumpulanTugasController::class, 'store'])->name('pengumpulan.store');
+        Route::patch('/pengumpulan/{pengumpulan}/nilai', [PengumpulanTugasController::class, 'nilai'])->name('pengumpulan.nilai');
+        Route::post('/kalender', [KalenderController::class, 'store'])->name('kalender.store');
+        Route::patch('/kalender/{kalender}', [KalenderController::class, 'update'])->name('kalender.update');
+        Route::delete('/kalender/{kalender}', [KalenderController::class, 'destroy'])->name('kalender.destroy');
+    });
 });

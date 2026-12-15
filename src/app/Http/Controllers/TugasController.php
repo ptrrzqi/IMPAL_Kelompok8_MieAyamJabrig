@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreTugasRequest;
 use App\Models\MataKuliah;
 use App\Models\Tugas;
+use App\Models\User;
 use App\Models\UserCourseAccess;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -15,21 +17,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class TugasController extends Controller
 {
     /** P004: dosen menambah tugas. */
-    public function store(Request $request, MataKuliah $mataKuliah): RedirectResponse
+    public function store(StoreTugasRequest $request, MataKuliah $mataKuliah): RedirectResponse
     {
-        abort_unless($mataKuliah->canBeManagedBy(Auth::user()), 403, 'Hanya dosen pengampu yang dapat menambah tugas.');
-
-        $data = $request->validate([
-            'minggu_ke'   => ['required', 'integer', 'min:1', 'max:16'],
-            'judul_tugas' => ['required', 'string', 'max:255'],
-            'deskripsi'   => ['nullable', 'string', 'max:5000'],
-            'waktu_buka'  => ['required', 'date'],
-            'deadline'    => ['required', 'date', 'after:waktu_buka'],
-            'lampiran'    => ['nullable', 'file', 'max:51200'],
-        ], [
-            'deadline.after' => 'Deadline harus setelah waktu tugas dibuka.',
-            'lampiran.max'   => 'Ukuran lampiran maksimal 50 MB.',
-        ]);
+        $data = $request->validated();
 
         $tugas = $mataKuliah->tugas()->make(collect($data)->except('lampiran')->all());
         if ($request->hasFile('lampiran')) {
@@ -39,23 +29,23 @@ class TugasController extends Controller
         $tugas->save();
 
         // progress mahasiswa berubah karena total tugas bertambah
-        foreach ($mataKuliah->mahasiswa as $m) {
-            $mataKuliah->recalculateProgress($m);
-        }
+        $mataKuliah->recalculateAllProgress();
 
-        return back()->with('success', 'Tugas berhasil ditambahkan.');
+        return back()->with('success', __('lms.messages.task_added'));
     }
 
     /** P006: detail tugas + form submission (mahasiswa) / daftar pengumpulan & penilaian (dosen). */
     public function show(Tugas $tugas): View
     {
+        Gate::authorize('view', $tugas);
+
+        /** @var User $user */
         $user = Auth::user();
-        $mk   = $tugas->mataKuliah;
-        abort_unless($mk->canBeAccessedBy($user), 403, 'Anda tidak terdaftar pada mata kuliah ini.');
+        $mk = $tugas->mataKuliah;
 
         UserCourseAccess::touchAccess($user, $mk);
 
-        $canManage = $mk->canBeManagedBy($user);
+        $canManage = Gate::allows('manage', $mk);
         $submission = $tugas->pengumpulan()->where('mahasiswa_id', $user->id)->first();
 
         $daftar = collect();
@@ -70,7 +60,7 @@ class TugasController extends Controller
 
     public function lampiran(Tugas $tugas): StreamedResponse
     {
-        abort_unless($tugas->mataKuliah->canBeAccessedBy(Auth::user()), 403);
+        Gate::authorize('view', $tugas);
         abort_unless($tugas->file_lampiran && Storage::disk('local')->exists($tugas->file_lampiran), 404);
 
         return Storage::disk('local')->download($tugas->file_lampiran, $tugas->nama_lampiran);
@@ -78,8 +68,9 @@ class TugasController extends Controller
 
     public function destroy(Tugas $tugas): RedirectResponse
     {
+        Gate::authorize('delete', $tugas);
+
         $mk = $tugas->mataKuliah;
-        abort_unless($mk->canBeManagedBy(Auth::user()), 403);
 
         foreach ($tugas->pengumpulan as $p) {
             Storage::disk('local')->delete($p->file_tugas);
@@ -89,10 +80,8 @@ class TugasController extends Controller
         }
         $tugas->delete();
 
-        foreach ($mk->mahasiswa as $m) {
-            $mk->recalculateProgress($m);
-        }
+        $mk->recalculateAllProgress();
 
-        return redirect()->route('matakuliah.show', $mk)->with('success', 'Tugas berhasil dihapus.');
+        return redirect()->route('matakuliah.show', $mk)->with('success', __('lms.messages.task_deleted'));
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\MataKuliah;
+use App\Models\User;
 use App\Models\UserCourseAccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,10 +17,11 @@ class MataKuliahController extends Controller
      */
     public function index(Request $request): View
     {
-        $user   = Auth::user();
-        $q      = trim((string) $request->query('q', ''));
+        /** @var User $user */
+        $user = Auth::user();
+        $q = trim((string) $request->query('q', ''));
         $status = (string) $request->query('status', 'semua');
-        $sort   = (string) $request->query('sort', 'terakhir_diakses');
+        $sort = (string) $request->query('sort', 'terakhir_diakses');
 
         $courses = MataKuliah::queryForUser($user, $q, $status, $sort)->get();
         $totalTerdaftar = MataKuliah::totalForUser($user);
@@ -33,6 +35,7 @@ class MataKuliahController extends Controller
      */
     public function show(MataKuliah $mataKuliah): View
     {
+        /** @var User $user */
         $user = Auth::user();
 
         if (! $mataKuliah->canBeAccessedBy($user)) {

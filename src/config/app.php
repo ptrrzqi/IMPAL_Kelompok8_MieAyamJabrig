@@ -43,6 +43,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Demo Account Quick-Fill Mode
+    |--------------------------------------------------------------------------
+    |
+    | Controls whether 1-click demo accounts are displayed on the login page.
+    | Set APP_DEMO_MODE=false in production when using real user accounts.
+    |
+    */
+
+    'demo_mode' => (bool) env('APP_DEMO_MODE', true),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application URL
     |--------------------------------------------------------------------------
     |

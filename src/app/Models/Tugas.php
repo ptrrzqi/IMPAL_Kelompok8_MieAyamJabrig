@@ -22,15 +22,17 @@ class Tugas extends Model
     {
         return [
             'waktu_buka' => 'datetime',
-            'deadline'   => 'datetime',
+            'deadline' => 'datetime',
         ];
     }
 
+    /** @return BelongsTo<MataKuliah, $this> */
     public function mataKuliah(): BelongsTo
     {
         return $this->belongsTo(MataKuliah::class, 'matakuliah_id');
     }
 
+    /** @return HasMany<PengumpulanTugas, $this> */
     public function pengumpulan(): HasMany
     {
         return $this->hasMany(PengumpulanTugas::class, 'tugas_id');
@@ -50,9 +52,9 @@ class Tugas extends Model
     public function getStatusLabelAttribute(): string
     {
         return match (true) {
-            $this->isBelumDibuka()   => __('lms.task.status_unopened'),
+            $this->isBelumDibuka() => __('lms.task.status_unopened'),
             $this->isLewatDeadline() => __('lms.task.status_closed'),
-            default                  => __('lms.task.status_open'),
+            default => __('lms.task.status_open'),
         };
     }
 }

@@ -16,6 +16,7 @@ class Materi extends Model
         'matakuliah_id', 'minggu_ke', 'judul_materi', 'deskripsi', 'file_path', 'file_name',
     ];
 
+    /** @return BelongsTo<MataKuliah, $this> */
     public function mataKuliah(): BelongsTo
     {
         return $this->belongsTo(MataKuliah::class, 'matakuliah_id');

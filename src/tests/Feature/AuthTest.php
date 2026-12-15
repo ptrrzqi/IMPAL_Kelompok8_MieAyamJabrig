@@ -4,19 +4,22 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Database\Seeders\UserSeeder;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Tests\TestCase;
 
 class AuthTest extends TestCase
 {
-    use \Illuminate\Foundation\Testing\RefreshDatabase;
+    use RefreshDatabase;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->withoutMiddleware([
-            \Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class,
-            \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+            PreventRequestForgery::class,
+            ValidateCsrfToken::class,
         ]);
         // Ensure standard demo users are seeded
         $this->seed(UserSeeder::class);
@@ -169,5 +172,15 @@ class AuthTest extends TestCase
     public function test_invalid_locale_is_rejected(): void
     {
         $this->get('/locale/fr')->assertStatus(400);
+    }
+
+    public function test_demo_accounts_can_be_hidden_via_demo_mode_config(): void
+    {
+        config(['app.demo_mode' => false]);
+
+        $this->get('/login')
+            ->assertOk()
+            ->assertDontSee('PILIH AKUN DEMO:')
+            ->assertDontSee('btnRoleMahasiswa');
     }
 }
