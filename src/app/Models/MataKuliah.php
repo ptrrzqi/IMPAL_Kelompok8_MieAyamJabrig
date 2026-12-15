@@ -51,6 +51,12 @@ class MataKuliah extends Model
         return $this->hasMany(Tugas::class, 'matakuliah_id');
     }
 
+    /** @return HasMany<IntegrasiEksternal, $this> */
+    public function zoomMeetings(): HasMany
+    {
+        return $this->hasMany(IntegrasiEksternal::class, 'matakuliah_id');
+    }
+
     /** @return HasMany<ForumDiskusi, $this> */
     public function forumDiskusi(): HasMany
     {

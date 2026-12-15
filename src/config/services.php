@@ -35,4 +35,14 @@ return [
         ],
     ],
 
+    'zoom' => [
+        'account_id' => env('ZOOM_ACCOUNT_ID'),
+        'client_id' => env('ZOOM_CLIENT_ID'),
+        'client_secret' => env('ZOOM_CLIENT_SECRET'),
+        'base_url' => env('ZOOM_BASE_URL', 'https://api.zoom.us/v2'),
+        'oauth_url' => env('ZOOM_OAUTH_URL', 'https://zoom.us/oauth/token'),
+        'host_user' => env('ZOOM_HOST_USER', 'me'),
+        'timeout' => (int) env('ZOOM_TIMEOUT', 15),
+    ],
+
 ];

@@ -13,6 +13,7 @@ use App\Http\Controllers\MateriController;
 use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\PengumpulanTugasController;
 use App\Http\Controllers\TugasController;
+use App\Http\Controllers\ZoomMeetingController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -53,6 +54,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/matakuliah/{mataKuliah}/forum', [ForumDiskusiController::class, 'index'])->name('forum.index');
     Route::get('/matakuliah/{mataKuliah}/forum/{forumDiskusi}', [ForumDiskusiController::class, 'show'])->name('forum.show');
 
+    // FR-06 Integrasi Eksternal - Zoom Meeting (Z001 - Z004)
+    Route::get('/matakuliah/{mataKuliah}/zoom', [ZoomMeetingController::class, 'index'])->name('zoom.index');
+    Route::get('/matakuliah/{mataKuliah}/zoom/{zoomMeeting}/start', [ZoomMeetingController::class, 'startHost'])->name('zoom.start');
+
     // FR-02 Notifikasi (N002 - N005)
     Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
     Route::get('/notifikasi/{notifikasi}', [NotifikasiController::class, 'show'])->name('notifikasi.show');
@@ -79,5 +84,8 @@ Route::middleware('auth')->group(function () {
         Route::patch('/notifikasi/{notifikasi}/baca', [NotifikasiController::class, 'tandaiDibaca'])->name('notifikasi.read');
         Route::post('/admin/notifikasi/{notifikasi}/retry', [AdminNotifikasiController::class, 'retry'])->name('admin.notifikasi.retry');
         Route::post('/admin/notifikasi/simulasi-gagal', [AdminNotifikasiController::class, 'simulasiGagal'])->name('admin.notifikasi.simulasi-gagal');
+        Route::post('/matakuliah/{mataKuliah}/zoom', [ZoomMeetingController::class, 'store'])->name('zoom.store');
+        Route::patch('/matakuliah/{mataKuliah}/zoom/{zoomMeeting}', [ZoomMeetingController::class, 'update'])->name('zoom.update');
+        Route::delete('/matakuliah/{mataKuliah}/zoom/{zoomMeeting}', [ZoomMeetingController::class, 'destroy'])->name('zoom.destroy');
     });
 });
